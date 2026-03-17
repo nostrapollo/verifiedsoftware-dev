@@ -4,7 +4,7 @@ description: "The practitioner's guide to formally verified software in 2026."
 date: 2026-03-03
 author: "Brendan"
 tags: ["verification", "lean", "ai"]
-draft: true
+draft: false
 ---
 
 ## The scale of AI-generated code

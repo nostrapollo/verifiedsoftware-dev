@@ -1,4 +1,11 @@
 ---
+const links = [
+  { label: 'Learn', href: '/learn/what-is-verified-software/' },
+  { label: 'Case Studies', href: '/case-studies/' },
+  { label: 'Resources', href: '/resources/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'About', href: '/about/' },
+];
 ---
 
 <nav class="fixed top-0 left-0 right-0 z-50 bg-bg/80 backdrop-blur-md border-b border-border">
@@ -8,14 +15,24 @@
     </a>
 
     <div class="hidden md:flex items-center gap-8">
-      <a href="/#thesis" class="text-sm text-text-secondary hover:text-text-primary transition-colors">Thesis</a>
-      <a href="/#ecosystem" class="text-sm text-text-secondary hover:text-text-primary transition-colors">Ecosystem</a>
-      <a href="/blog/" class="text-sm text-text-secondary hover:text-text-primary transition-colors">Blog</a>
-      <a href="/about/" class="text-sm text-text-secondary hover:text-text-primary transition-colors">About</a>
+      {links.map(link => (
+        <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">{link.label}</a>
+      ))}
       <a href="/subscribe/" class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors">Subscribe</a>
     </div>
 
-    <div class="md:hidden">
+    <div class="md:hidden flex items-center gap-4">
+      <details class="relative">
+        <summary class="text-sm text-text-secondary cursor-pointer list-none flex items-center gap-1 hover:text-text-primary transition-colors">
+          Menu
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="absolute right-0 top-10 bg-surface border border-border rounded-lg p-4 flex flex-col gap-3 min-w-[180px] shadow-lg">
+          {links.map(link => (
+            <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">{link.label}</a>
+          ))}
+        </div>
+      </details>
       <a href="/subscribe/" class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors">Subscribe</a>
     </div>
   </div>
