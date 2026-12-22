@@ -1,17 +1,17 @@
 ---
 const links = [
-  { label: 'Ladder', href: '/learn/verification-ladder/' },
+  { label: 'Start Here', href: '/learn/verification-ladder/' },
+  { label: 'Recipes', href: '/recipes/' },
   { label: 'Workflows', href: '/workflows/' },
   { label: 'Tools', href: '/tools/' },
-  { label: 'Recipes', href: '/recipes/' },
   { label: 'Case Studies', href: '/case-studies/' },
   { label: 'Blog', href: '/blog/' },
 ];
 ---
 
 <nav class="fixed top-0 left-0 right-0 z-50 border-t-2 border-t-accent bg-bg/92 backdrop-blur-md border-b border-border">
-  <div class="max-w-6xl mx-auto px-6 h-15 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-2.5 font-mono text-sm font-medium text-text-primary hover:text-accent transition-colors tracking-tight">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2 font-mono text-xs sm:text-sm font-medium text-text-primary hover:text-accent transition-colors tracking-tight shrink-0">
       <span class="inline-block w-2.5 h-2.5 bg-accent shrink-0" aria-hidden="true"></span>
       verifiedsoftware.dev
     </a>
@@ -23,12 +23,6 @@ const links = [
         </a>
       ))}
       <a
-        href="/llms.txt"
-        class="font-mono text-xs text-text-muted hover:text-accent transition-colors border-l border-border pl-5"
-      >
-        /llms.txt
-      </a>
-      <a
         href="/subscribe/"
         class="text-sm bg-accent text-white px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
       >
@@ -36,13 +30,13 @@ const links = [
       </a>
     </div>
 
-    <div class="md:hidden flex items-center gap-3">
+    <div class="md:hidden flex items-center">
       <details class="relative">
-        <summary class="text-sm text-text-secondary cursor-pointer list-none flex items-center gap-1 hover:text-text-primary transition-colors border border-border bg-surface rounded px-2.5 py-1">
+        <summary class="text-xs text-text-secondary cursor-pointer list-none flex items-center gap-1 hover:text-text-primary transition-colors border border-border bg-surface rounded px-3 py-1.5 font-medium">
           Menu
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </summary>
-        <div class="absolute right-0 top-10 bg-surface border border-border rounded-md p-4 flex flex-col gap-3 min-w-[190px] shadow-md">
+        <div class="absolute right-0 top-10 bg-surface border border-border rounded-md p-4 flex flex-col gap-3 min-w-[200px] shadow-md">
           {links.map((link) => (
             <a href={link.href} class="text-sm text-text-secondary hover:text-accent transition-colors">
               {link.label}
@@ -50,15 +44,11 @@ const links = [
           ))}
           <a href="/resources/" class="text-sm text-text-secondary hover:text-accent transition-colors">Resources</a>
           <a href="/about/" class="text-sm text-text-secondary hover:text-accent transition-colors">About</a>
-          <a href="/llms.txt" class="font-mono text-xs text-accent border-t border-border pt-2.5">/llms.txt</a>
+          <a href="/subscribe/" class="text-sm bg-accent text-white px-3 py-1.5 rounded font-medium text-center hover:bg-accent-dim transition-colors mt-1">
+            Subscribe
+          </a>
         </div>
       </details>
-      <a
-        href="/subscribe/"
-        class="text-sm bg-accent text-white px-3.5 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
-      >
-        Subscribe
-      </a>
     </div>
   </div>
 </nav>

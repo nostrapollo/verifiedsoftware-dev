@@ -16,6 +16,7 @@ interface Props {
 
 const { recipe } = Astro.props;
 const markdownUrl = `/recipes/${recipe.slug}.md`;
+const verifyEntries = Object.entries(recipe.verifyCommands);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -27,13 +28,13 @@ const jsonLd = {
     { '@type': 'HowToStep', position: 1, name: 'Install tools', text: recipe.installCommands.join(' && ') },
     { '@type': 'HowToStep', position: 2, name: 'Write checks', text: recipe.codeExamples.map((c) => c.label).join('; ') },
     { '@type': 'HowToStep', position: 3, name: 'Run verifier', text: recipe.verifyCommand },
-    { '@type': 'HowToStep', position: 4, name: 'Audit against agent shortcuts', text: recipe.antiCheatChecks.join(' ') },
+    { '@type': 'HowToStep', position: 4, name: 'Review diff', text: recipe.antiCheatChecks.join(' ') },
   ],
 };
 ---
 
 <BaseLayout
-  title={`${recipe.shortTitle} Recipe — Verified Software`}
+  title={`${recipe.shortTitle} — Verified Software`}
   description={recipe.summary}
   markdownUrl={markdownUrl}
   jsonLd={jsonLd}
@@ -49,7 +50,7 @@ const jsonLd = {
 
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4 font-mono text-xs">
         <a href="/recipes/" class="text-text-muted hover:text-accent transition-colors">
-          &larr; All Recipes
+          &larr; All recipes
         </a>
         <div class="flex items-center gap-2.5">
           <span class="px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/20 font-medium">{recipe.rungLabel}</span>
@@ -60,19 +61,19 @@ const jsonLd = {
       <h1 class="font-serif text-4xl md:text-5xl font-medium leading-[1.1] tracking-tight mb-4">{recipe.title}</h1>
       <p class="text-text-secondary text-lg leading-relaxed mb-8">{recipe.summary}</p>
 
-      <!-- Agent fetch bar -->
+      <!-- Direct Markdown URL box -->
       <div class="bg-surface border border-border rounded-md overflow-hidden mb-10">
         <div class="bg-surface-alt border-b border-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-          <span class="uppercase tracking-wider text-text-primary font-semibold">Agent Fetch Command</span>
+          <span class="uppercase tracking-wider text-text-primary font-semibold">Direct Markdown for coding agents</span>
           <a href={markdownUrl} class="text-accent underline underline-offset-2 hover:text-accent-dim">
             {markdownUrl}
           </a>
         </div>
-        <pre class="px-4 py-3 font-mono text-xs text-text-primary overflow-x-auto"><code>curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/{recipe.slug}</code></pre>
+        <pre class="px-4 py-3 font-mono text-xs text-text-primary overflow-x-auto"><code>https://verifiedsoftware.dev{markdownUrl}</code></pre>
       </div>
 
       <div class="prose max-w-none">
-        <h2>When to use</h2>
+        <h2>When to use this</h2>
         <p>{recipe.whenToUse}</p>
 
         <h2>Prerequisites</h2>
@@ -82,11 +83,28 @@ const jsonLd = {
           ))}
         </ul>
 
-        <h2>Install & verify</h2>
+        <h2>Install</h2>
         <pre><code class="language-bash">{recipe.installCommands.join('\n')}</code></pre>
-        <p>Inner-loop command: <code>{recipe.verifyCommand}</code></p>
 
-        <h2>Code examples</h2>
+        <h2>Verify commands by language</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Language</th>
+              <th>Command</th>
+            </tr>
+          </thead>
+          <tbody>
+            {verifyEntries.map(([lang, cmd]) => (
+              <tr>
+                <td class="font-mono text-xs font-semibold uppercase">{lang}</td>
+                <td><code>{cmd}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>Examples</h2>
         {recipe.codeExamples.map((ex) => (
           <div class="mb-7">
             <h3>{ex.label}</h3>
@@ -94,14 +112,13 @@ const jsonLd = {
           </div>
         ))}
 
-        <h2>Prompt template for coding agents</h2>
+        <h2>Prompt for a coding agent</h2>
         <pre><code class="language-text">{recipe.agentPromptTemplate}</code></pre>
       </div>
 
-      <!-- Highlighted anti-cheat block -->
       <div class="mt-10 bg-fail-bg/70 border border-fail/25 border-l-2 border-l-fail rounded-md p-6">
         <h2 class="font-mono text-xs uppercase tracking-widest text-fail font-semibold mb-3">
-          Anti-Cheat Checks (Audit Before Merging)
+          Diff checks before merging
         </h2>
         <ul class="list-disc list-inside space-y-2 text-sm text-text-primary leading-relaxed">
           {recipe.antiCheatChecks.map((check) => (
@@ -119,13 +136,10 @@ const jsonLd = {
         </ul>
       </div>
 
-      <div class="mt-12 pt-6 border-t border-border flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
-        <div class="flex flex-wrap gap-5">
-          <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">&larr; All recipes</a>
-          <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Ladder &rarr;</a>
-          <a href="/workflows/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Workflows &rarr;</a>
-        </div>
-        <span class="text-text-muted qed">Q.E.D.</span>
+      <div class="mt-12 pt-6 border-t border-border flex flex-wrap gap-5 font-mono text-xs">
+        <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">&larr; All recipes</a>
+        <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Start Here &rarr;</a>
+        <a href="/workflows/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Workflows &rarr;</a>
       </div>
     </div>
   </article>

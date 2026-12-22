@@ -91,7 +91,8 @@ html.js-motion .fade-up:not(.visible) {
   animation: pulse 2.2s ease-in-out infinite;
 }
 
-/* Prose styles for archival light readability */
+/* Prose styles for archival light readability (layered so Tailwind utilities like max-w-none override) */
+@layer components {
 .prose {
   max-width: 720px;
   line-height: 1.72;
@@ -270,4 +271,5 @@ html.js-motion .fade-up:not(.visible) {
   border: none;
   border-top: 1px solid var(--color-border);
   margin: 2.5rem 0;
+}
 }

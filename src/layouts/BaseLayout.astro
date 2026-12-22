@@ -32,8 +32,13 @@ const defaultWebSiteLd = {
   name: 'Verified Software',
   url: `${siteOrigin}/`,
   description:
-    'Practical guide to software verification in the age of AI, from static types and property-based testing to fuzzing, TLA+, Kani, Dafny, and Lean 4.',
+    'Practical software verification guides for web, API, and systems teams using AI coding tools, from Zod and property-based testing to fuzzing, Quint/TLA+, Kani, and Lean 4.',
   inLanguage: 'en',
+  publisher: {
+    '@type': 'Organization',
+    name: 'Verified Software',
+    url: `${siteOrigin}/`,
+  },
 };
 
 const jsonLdBlocks = jsonLd
@@ -106,7 +111,6 @@ const jsonLdBlocks = jsonLd
         { threshold: 0.05, rootMargin: '0px 0px 40px 0px' }
       );
       els.forEach((el) => observer.observe(el));
-      // Fail-open safeguard so nothing stays hidden on fast scrolls or short viewports
       setTimeout(() => {
         els.forEach((el) => el.classList.add('visible'));
       }, 900);

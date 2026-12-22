@@ -3,11 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_RECIPES } from '../../data/recipes';
 
+const everyday = VERIFICATION_RECIPES.filter((r) => r.tier === 'everyday');
+const advanced = VERIFICATION_RECIPES.filter((r) => r.tier === 'advanced');
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Verification Recipes for Engineers and Coding Agents',
-  description: 'Copy-paste software verification playbooks with code examples, CLI commands, agent prompt templates, and anti-cheat checks.',
+  name: 'Verification Recipes',
+  description: 'Eight runnable verification recipes covering Zod, Pydantic, fast-check, Hypothesis, stateful webhook tests, fuzzing, Quint/TLA+, Kani, Dafny, and Lean 4.',
   url: 'https://verifiedsoftware.dev/recipes/',
   hasPart: VERIFICATION_RECIPES.map((r) => ({
     '@type': 'HowTo',
@@ -19,26 +22,27 @@ const jsonLd = {
 
 <BaseLayout
   title="Verification Recipes — Verified Software"
-  description="Six copy-paste playbooks for Hypothesis, fast-check, cargo-fuzz, go test -fuzz, TLA+/Quint, Kani, Dafny, and Lean 4."
+  description="Eight runnable recipes covering Zod, Pydantic, fast-check, Hypothesis, stateful webhook tests, fuzzing, Quint/TLA+, Kani, Dafny, and Lean 4."
   markdownUrl="/recipes.md"
   jsonLd={jsonLd}
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-5xl mx-auto">
       <FormatBar
-        docId="SPEC VS-05 · RECIPES"
+        docId="RECIPES · INDEX"
         markdownUrl="/recipes.md"
         jsonUrl="/recipes.json"
         jsonLabel="recipes.json"
       />
 
-      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">Verification recipes</h1>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-4">Verification recipes</h1>
       <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-12">
-        Focused runbooks you can copy into a repo or hand directly to a coding agent. Every recipe ships a raw <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-sm">.md</code> mirror with install steps, code examples, a prompt template, and anti-cheat checks.
+        Start with the four everyday recipes for TypeScript, Python, and Go. Each guide has a direct <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-sm">.md</code> URL and per-language verify commands in <a href="/recipes.json" class="text-accent underline underline-offset-2">/recipes.json</a>.
       </p>
 
-      <div class="grid md:grid-cols-2 gap-5">
-        {VERIFICATION_RECIPES.map((recipe) => (
+      <h2 class="font-mono text-xs uppercase tracking-widest text-accent font-semibold mb-4">Everyday apps and APIs</h2>
+      <div class="grid md:grid-cols-2 gap-5 mb-16">
+        {everyday.map((recipe) => (
           <article class="bg-surface border border-border rounded-md p-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
@@ -48,9 +52,9 @@ const jsonLd = {
                 <span class="font-mono text-xs text-text-muted tabular">{recipe.timeToFirstCheck}</span>
               </div>
               <a href={`/recipes/${recipe.slug}/`} class="block group">
-                <h2 class="font-serif text-2xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
+                <h3 class="font-serif text-2xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
                   {recipe.title}
-                </h2>
+                </h3>
               </a>
               <p class="text-text-secondary text-sm leading-relaxed mb-4">{recipe.summary}</p>
               <div class="font-mono text-[11px] text-text-muted mb-3">
@@ -63,10 +67,47 @@ const jsonLd = {
 
             <div class="flex items-center justify-between pt-3 border-t border-border font-mono text-xs">
               <a href={`/recipes/${recipe.slug}/`} class="text-text-primary font-medium hover:text-accent transition-colors">
-                Open playbook &rarr;
+                Open recipe &rarr;
               </a>
               <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-accent-dim transition-colors">
-                Raw .md
+                .md
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h2 class="font-mono text-xs uppercase tracking-widest text-text-muted font-semibold mb-4 pt-6 border-t border-border">Going deeper (protocols, Rust, and formal proofs)</h2>
+      <div class="grid md:grid-cols-2 gap-5">
+        {advanced.map((recipe) => (
+          <article class="bg-surface border border-border rounded-md p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-surface-alt text-text-secondary border border-border">
+                  {recipe.rungLabel}
+                </span>
+                <span class="font-mono text-xs text-text-muted tabular">{recipe.timeToFirstCheck}</span>
+              </div>
+              <a href={`/recipes/${recipe.slug}/`} class="block group">
+                <h3 class="font-serif text-2xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
+                  {recipe.title}
+                </h3>
+              </a>
+              <p class="text-text-secondary text-sm leading-relaxed mb-4">{recipe.summary}</p>
+              <div class="font-mono text-[11px] text-text-muted mb-3">
+                Languages: {recipe.languages.join(', ')}
+              </div>
+              <div class="bg-bg border border-border rounded px-3 py-2 font-mono text-xs text-text-primary overflow-x-auto mb-4">
+                <code>{recipe.verifyCommand}</code>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-border font-mono text-xs">
+              <a href={`/recipes/${recipe.slug}/`} class="text-text-primary font-medium hover:text-accent transition-colors">
+                Open recipe &rarr;
+              </a>
+              <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-accent-dim transition-colors">
+                .md
               </a>
             </div>
           </article>

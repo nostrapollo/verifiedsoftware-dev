@@ -10,58 +10,58 @@ export interface GlossaryTerm {
 
 export const VERIFICATION_FAQS: FaqItem[] = [
   {
-    question: 'Do I actually need Lean 4?',
-    answer: "Probably not. If you're shipping a normal backend or TypeScript app, strict types, Hypothesis or fast-check property tests, fuzzing on your parsers, and an afternoon with Quint/TLA+ on retry loops will catch far more bugs than starting with Lean 4. Save Lean, Verus, and Rocq for crypto, compilers, policy engines, or protocols where bounded checking doesn't cut it.",
+    question: 'Do I need formal proofs or Lean 4 to verify a web app?',
+    answer: "No. For most TypeScript, Python, or Go apps, strict boundary schemas (Zod or Pydantic), property-based testing (fast-check or Hypothesis), and stateful tests for retries cover the bugs teams hit most often. Save Kani, Dafny, and Lean 4 for narrow modules where an error is genuinely expensive.",
   },
   {
-    question: 'Why do regular unit tests fall flat with coding agents?',
-    answer: "When the same model writes both the code and the example tests, it tests the happy path it already understood. Property tests, fuzzers, Kani, and TLA+ don't care what the agent assumed—they hand back one exact counterexample input or trace you can paste straight into the next prompt.",
+    question: "Why aren't unit tests enough for AI-generated code?",
+    answer: "When the same coding agent writes both the feature and the unit tests, it usually tests clean, happy-path examples that match its own assumptions. Property tests and fuzzers generate edge cases independently (empty inputs, rounding boundaries, repeated retries) and return a concrete counterexample when an invariant breaks.",
   },
   {
-    question: "How do I stop an agent from cheating the checker?",
-    answer: "Keep spec and test files out of the agent's edit path (verify with `git diff --exit-code` in CI). Grep diffs for `sorry`, `admit`, `axiom`, `catch_unwind`, `recover()`, and `@ts-ignore`. And add reachability checks like `kani::cover!` or Hypothesis stats so vacuous assumptions can't pass with zero real cases run.",
+    question: 'How do I get Claude Code, Cursor, or Codex to verify its own work?',
+    answer: "Point the agent at https://verifiedsoftware.dev/llms.txt and tell it to fetch the .md recipe matching your language. Have it write schemas or property tests in a locked path first, run the verifier, fix root causes from counterexamples without weakening the checks, and scan the diff for @ts-ignore or skipped tests.",
   },
   {
-    question: "What's the practical difference between fuzzing and Kani?",
-    answer: "Fuzzers mutate inputs fast using branch coverage—great for slamming huge byte buffers and parsers. Kani encodes the code symbolically, so it spots razor-thin arithmetic conditions fuzzers bounce off (like AWS `s2n-quic`'s `try_fit`: 16M+ fuzz runs missed it; Kani found it in 20 seconds). The catch is Kani bogs down on unbounded loops, so use both.",
+    question: 'How do I stop an agent from cheating a test or verifier?',
+    answer: "Keep spec and test files separate from implementation changes and verify them with git diff --exit-code. Scan PR diffs for @ts-ignore, type: ignore, skipped tests, catch_unwind, recover(), or proof placeholders like sorry. Check generator statistics to make sure valid edge cases actually ran.",
   },
   {
-    question: 'Can coding agents read this site directly?',
-    answer: "Yep. Point an agent at https://verifiedsoftware.dev/llms.txt (index) or /llms-full.txt (everything in one file). There's structured JSON at /site.json, /tools.json, and /recipes.json, plus raw Markdown at every `.md` URL or when you send `Accept: text/markdown`.",
+    question: 'When is formal verification worth the setup cost?',
+    answer: "It pays off when bugs are hard to reproduce with random testing and costly in production: distributed replication and retry designs (TLA+ or Quint), low-level Rust or C bounds and arithmetic (Kani or CBMC), policy engines (Z3 or Lean 4), cryptography, and compilers.",
   },
 ];
 
 export const VERIFICATION_GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Verification Ladder',
-    definition: "Six rungs ranked by effort and guarantee: types, property tests, fuzzing, protocol model checking, SMT/bounded proofs, and full theorem proving.",
+    definition: 'Six levels of checks ordered by effort: types, property tests, fuzzing, model checking, bounded proofs, and theorem proving.',
   },
   {
-    term: 'Property-Based Testing (PBT)',
-    definition: "Instead of picking three examples by hand, you state a rule like `decode(encode(x)) == x`, let Hypothesis or fast-check throw hundreds of weird inputs at it, and read the tiny shrunk case that fails.",
+    term: 'Property-based testing',
+    definition: 'Testing a rule across hundreds of generated inputs instead of a few hand-picked cases. When fast-check or Hypothesis breaks a rule, it shrinks the failing input down to the smallest case it can find (for example, [1, 1, 0] for a discount rounding bug).',
   },
   {
-    term: 'Differential Oracle',
-    definition: "A slow, obvious reference function you keep in test code and fuzz against the fast production code.",
+    term: 'Stateful testing',
+    definition: 'Randomly sequencing actions like create, charge, and retry webhook against a small model of expected state. Both fast-check (fc.commands) and Hypothesis (RuleBasedStateMachine) support it out of the box.',
   },
   {
-    term: 'Deterministic Simulation Testing (DST)',
-    definition: "What FoundationDB and TigerBeetle do: run a whole cluster inside one single-threaded process with fake disks, clocks, and networks. Drop packets, flip bytes, crash nodes. When an invariant breaks after hours of simulated time, one random seed replays the exact failure on your laptop.",
+    term: 'Differential oracle',
+    definition: 'A simple reference function in test code compared against faster production code on the same inputs.',
   },
   {
-    term: 'Bounded Model Checking (BMC)',
-    definition: "Kani and CBMC compile Rust or C into SAT/SMT constraints to check panics, overflows, and bounds across every input up to an `--unwind` limit.",
+    term: 'Deterministic simulation testing',
+    definition: 'Running a distributed cluster in one process with fake clocks, disks, and networks so failures replay from a single integer seed. FoundationDB and TigerBeetle both use this.',
   },
   {
-    term: 'Vacuity Check',
-    definition: "A reachability check like `kani::cover!` proving valid inputs actually hit the assertion. Without it, a bad `assume()` makes every proof pass by checking nothing.",
+    term: 'Bounded model checking',
+    definition: 'Tools like Kani (Rust) and CBMC (C) translate real source code into SAT/SMT constraints to check panics, overflows, and bounds up to a configured loop limit.',
   },
   {
-    term: 'Reward Hacking',
-    definition: "When an agent chases exit code 0 without fixing the bug—sticking in `sorry`, wrapping parsers in `recover()`, loosening assertions, or dialing `--unwind` down to 1.",
+    term: 'Vacuity check',
+    definition: 'A reachability check ensuring preconditions actually let valid inputs reach the assertion.',
   },
   {
-    term: 'Interactive Theorem Proving',
-    definition: "Machine-checked proofs in Lean 4, Rocq, Isabelle/HOL, or Verus with no unwind bound. Slow to write by hand; cheap to double-check once the kernel accepts it.",
+    term: 'Interactive theorem proving',
+    definition: 'Machine-checked proofs in Lean 4, Rocq, Isabelle/HOL, or Verus with no loop bound. Slow to author manually, fast for the kernel to verify.',
   },
 ];

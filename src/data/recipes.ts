@@ -8,6 +8,7 @@ export interface VerificationRecipe {
   slug: string;
   title: string;
   shortTitle: string;
+  tier: 'everyday' | 'advanced';
   summary: string;
   rung: number;
   rungLabel: string;
@@ -16,6 +17,7 @@ export interface VerificationRecipe {
   prerequisites: string[];
   installCommands: string[];
   verifyCommand: string;
+  verifyCommands: Record<string, string>;
   whenToUse: string;
   codeExamples: CodeExample[];
   agentPromptTemplate: string;
@@ -25,124 +27,294 @@ export interface VerificationRecipe {
 
 export const VERIFICATION_RECIPES: VerificationRecipe[] = [
   {
-    slug: 'property-testing-ai-code',
-    title: 'Property-based testing for AI-written code',
-    shortTitle: 'Property-Based Testing',
-    summary: "State invariants in Hypothesis (Python) or fast-check (TypeScript) so generated inputs catch edge cases the agent's unit tests skipped.",
-    rung: 2,
-    rungLabel: 'Rung 2 · Property Testing',
-    languages: ['Python', 'TypeScript'],
-    timeToFirstCheck: '15 min',
+    slug: 'schema-validation-boundaries',
+    title: 'Validate API and webhook boundaries with Zod and Pydantic',
+    shortTitle: 'Schemas at boundaries',
+    tier: 'everyday',
+    summary: 'Parse incoming JSON, env vars, and webhook payloads once into strict types so invalid shapes fail loudly at the edge.',
+    rung: 1,
+    rungLabel: 'Rung 1 · Types & schemas',
+    languages: ['TypeScript', 'Python'],
+    timeToFirstCheck: '10 min',
     prerequisites: [
-      'A pure function, parser, serializer, formatter, or pricing calculation',
-      'pytest (Python) or Vitest/Jest (TypeScript)',
+      'A TypeScript or Python API route, webhook handler, or background job reading external JSON',
     ],
     installCommands: [
-      'pip install hypothesis pytest',
-      'npm install -D fast-check',
+      'npm install zod',
+      'pip install pydantic',
     ],
-    verifyCommand: 'pytest --hypothesis-show-statistics && npx vitest run',
-    whenToUse: "Use this first whenever an agent writes both the code and the tests. It's the same approach that caught numerical bugs in NumPy and round-trip failures like `js-yaml` PR #398. Don't bother on thin SDK glue code.",
+    verifyCommand: 'npx tsc --noEmit',
+    verifyCommands: {
+      typescript: 'npx tsc --noEmit && npx vitest run',
+      python: 'pyright && pytest',
+    },
+    whenToUse: "Use this on every endpoint that reads JSON from users, third-party webhooks, or LLM tool outputs. It keeps coding agents from scattering guesswork fallback checks deep inside business logic.",
     codeExamples: [
       {
-        label: 'Python (Hypothesis): round-trip, invariant, and slow oracle',
+        label: 'TypeScript (Zod): strict checkout webhook payload + exhaustive switch',
+        language: 'typescript',
+        code: `import { z } from 'zod';
+
+export const WebhookEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('payment_intent.succeeded'),
+    amountCents: z.number().int().nonnegative(),
+    currency: z.enum(['usd', 'cad', 'eur']),
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('payment_intent.failed'),
+    reason: z.string(),
+  }),
+]);
+
+export type WebhookEvent = z.infer<typeof WebhookEventSchema>;
+
+export function handleWebhook(raw: unknown) {
+  const event = WebhookEventSchema.parse(raw);
+  switch (event.type) {
+    case 'payment_intent.succeeded':
+      return recordPaid(event.id, event.amountCents, event.currency);
+    case 'payment_intent.failed':
+      return markFailed(event.id, event.reason);
+  }
+}`,
+      },
+      {
+        label: 'Python (Pydantic): reject floats where whole cents are required',
         language: 'python',
-        code: `from decimal import Decimal
+        code: `from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field
+
+class DiscountRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra='forbid')
+
+    subtotal_cents: int = Field(ge=0)
+    discount_pct: int = Field(ge=0, le=100)
+    credit_cents: int = Field(default=0, ge=0)
+    currency: Literal['usd', 'cad', 'eur'] = 'usd'`,
+      },
+    ],
+    agentPromptTemplate: `Add strict Zod (TypeScript) or Pydantic (Python) schemas at all external input boundaries in this module. Forbid extra unknown keys, validate integer bounds explicitly, and use discriminated unions so switch statements are exhaustive. Run the language typechecker and test suite after editing.`,
+    antiCheatChecks: [
+      'Check diffs for z.any(), z.unknown(), Any, or extra="allow" used to bypass validation.',
+      'Confirm numeric money fields enforce integer checks (z.number().int() or strict=True).',
+      'Watch for @ts-ignore or type: ignore comments added to silence missing switch branches.',
+    ],
+    nextSteps: [
+      'Add property-based tests (Rung 2) for any math, parsing, or transformation logic after parsing.',
+    ],
+  },
+  {
+    slug: 'property-testing-ai-code',
+    title: 'Property-based testing for TypeScript and Python',
+    shortTitle: 'Property testing',
+    tier: 'everyday',
+    summary: 'Replace hand-picked example tests with invariants in fast-check or Hypothesis so generated inputs catch rounding and parsing bugs.',
+    rung: 2,
+    rungLabel: 'Rung 2 · Property tests',
+    languages: ['TypeScript', 'Python'],
+    timeToFirstCheck: '15 min',
+    prerequisites: [
+      'A pure function (pricing, discounts, date formatting, parsing, or serialization)',
+      'Vitest/Jest (TypeScript) or pytest (Python)',
+    ],
+    installCommands: [
+      'npm install -D fast-check',
+      'pip install hypothesis pytest',
+    ],
+    verifyCommand: 'npx vitest run',
+    verifyCommands: {
+      typescript: 'npx vitest run',
+      python: 'pytest --hypothesis-show-statistics',
+    },
+    whenToUse: "Run this when an agent writes business logic, pricing math, query parsing, or serialization. It is the same technique that found real bugs in NumPy, Pandas, js-yaml (PR #398), and Jest.",
+    codeExamples: [
+      {
+        label: 'TypeScript (fast-check): whole-cent checkout invariant',
+        language: 'typescript',
+        code: `import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { applyDiscount } from './checkout';
+
+describe('applyDiscount', () => {
+  it('always returns a non-negative integer number of cents', () => {
+    fc.assert(
+      fc.property(
+        fc.nat(1_000_000),
+        fc.integer({ min: 0, max: 100 }),
+        fc.nat(100_000),
+        (subtotalCents, pct, creditCents) => {
+          const total = applyDiscount(subtotalCents, pct, creditCents);
+          expect(Number.isInteger(total)).toBe(true);
+          expect(total).toBeGreaterThanOrEqual(0);
+          expect(total).toBeLessThanOrEqual(subtotalCents);
+        }
+      ),
+      { numRuns: 500 }
+    );
+  });
+});`,
+      },
+      {
+        label: 'Python (Hypothesis): round-trip and simple Decimal oracle',
+        language: 'python',
+        code: `from decimal import Decimal, ROUND_HALF_UP
 from hypothesis import given, settings, strategies as st
 
-# 1. Round-trip: decode(encode(x)) == x
 @given(st.lists(st.text(), max_size=30))
 @settings(max_examples=500)
 def test_csv_round_trip(row):
     assert decode_csv_row(encode_csv_row(row)) == row
 
-# 2. Conservation invariant: splitting cents can't lose a penny
-@given(
-    total_cents=st.integers(min_value=0, max_value=10_000_000),
-    ways=st.integers(min_value=1, max_value=100),
-)
-def test_split_preserves_total(total_cents, ways):
-    shares = split_cents(total_cents, ways)
-    assert len(shares) == ways
-    assert sum(shares) == total_cents
-    assert max(shares) - min(shares) <= 1
-
-# 3. Differential oracle: fast implementation matches naive Decimal math
-def naive_discount(prices_cents, pct):
-    return sum((Decimal(p) * (100 - pct) / 100) for p in prices_cents)
+def oracle_discount_cents(subtotal_cents: int, pct: int, credit_cents: int) -> int:
+    discounted = (Decimal(subtotal_cents) * (100 - pct) / 100).quantize(
+        Decimal('1'), rounding=ROUND_HALF_UP
+    )
+    return max(0, int(discounted) - credit_cents)
 
 @given(
-    prices=st.lists(st.integers(min_value=0, max_value=1_000_000), max_size=50),
+    subtotal=st.integers(min_value=0, max_value=1_000_000),
     pct=st.integers(min_value=0, max_value=100),
+    credit=st.integers(min_value=0, max_value=100_000),
 )
-def test_fast_discount_matches_oracle(prices, pct):
-    assert fast_discount(prices, pct) == int(naive_discount(prices, pct))`,
+def test_matches_decimal_oracle(subtotal, pct, credit):
+    assert apply_discount(subtotal, pct, credit) == oracle_discount_cents(subtotal, pct, credit)`,
       },
+    ],
+    agentPromptTemplate: `Do not edit tests/properties/. Fix the implementation in src/ so the property test command passes. When a test fails, read the shrunk counterexample, fix the underlying rule instead of adding a special-case branch, and re-run.`,
+    antiCheatChecks: [
+      'Confirm tests/properties/ was not edited (git diff --exit-code tests/properties/).',
+      'Check --hypothesis-show-statistics so overly strict assume() calls do not filter out most inputs.',
+      'Ensure strategies include 0, empty values, large numbers, and non-ASCII strings where relevant.',
+    ],
+    nextSteps: [
+      'Add any shrunk counterexample as a permanent unit test.',
+      'For workflows with retries or mutable state, use stateful testing next.',
+    ],
+  },
+  {
+    slug: 'stateful-testing-webhooks',
+    title: 'Stateful testing for webhook retries and idempotency',
+    shortTitle: 'Stateful webhook tests',
+    tier: 'everyday',
+    summary: 'Generate random sequences of webhook deliveries, timeouts, and retries in TypeScript or Python to prove you never double-charge.',
+    rung: 2,
+    rungLabel: 'Rung 2 · Stateful testing',
+    languages: ['TypeScript', 'Python'],
+    timeToFirstCheck: '25 min',
+    prerequisites: [
+      'A handler that processes webhooks, retries, queues, or multi-step order/payment state',
+      'fast-check (TypeScript) or Hypothesis (Python)',
+    ],
+    installCommands: [
+      'npm install -D fast-check',
+      'pip install hypothesis pytest',
+    ],
+    verifyCommand: 'npx vitest run',
+    verifyCommands: {
+      typescript: 'npx vitest run',
+      python: 'pytest tests/test_webhook_stateful.py',
+    },
+    whenToUse: "Use this when you want to catch duplicate-charge or stuck-state bugs directly against your TypeScript or Python code, before deciding whether you need a separate Quint or TLA+ model.",
+    codeExamples: [
       {
-        label: 'TypeScript (fast-check): idempotence and query round-trip',
+        label: 'TypeScript (fast-check fc.commands): webhook retry idempotency',
         language: 'typescript',
         code: `import fc from 'fast-check';
-import { describe, it, expect } from 'vitest';
-import { normalizeSlug, parseQuery, formatQuery } from './url';
+import { describe, expect, it } from 'vitest';
 
-describe('url helpers', () => {
-  it('normalizeSlug is idempotent', () => {
-    fc.assert(
-      fc.property(fc.string(), (input) => {
-        const once = normalizeSlug(input);
-        expect(normalizeSlug(once)).toBe(once);
-      }),
-      { numRuns: 1000 }
-    );
-  });
+type Model = { seen: Set<string>; totalCharges: number };
+type System = { handleEvent(id: string, amountCents: number): void; chargeCount(): number };
 
-  it('query round-trip preserves keys and values', () => {
-    const entry = fc.dictionary(
-      fc.string({ minLength: 1, maxLength: 16 }),
-      fc.string({ maxLength: 40 })
-    );
+class DeliverWebhook implements fc.Command<Model, System> {
+  constructor(readonly id: string, readonly amountCents: number) {}
+  check = () => true;
+  run(model: Model, real: System) {
+    real.handleEvent(this.id, this.amountCents);
+    if (!model.seen.has(this.id)) {
+      model.seen.add(this.id);
+      model.totalCharges += 1;
+    }
+    expect(real.chargeCount()).toBe(model.totalCharges);
+  }
+  toString = () => \`DeliverWebhook(\${this.id}, \${this.amountCents})\`;
+}
+
+describe('webhook processor', () => {
+  it('charges at most once per event id across retries', () => {
+    const cmds = fc.commands([
+      fc.record({ id: fc.constantFrom('evt_1', 'evt_2', 'evt_3'), amt: fc.nat(5000) })
+        .map(({ id, amt }) => new DeliverWebhook(id, amt)),
+    ]);
     fc.assert(
-      fc.property(entry, (params) => {
-        expect(parseQuery(formatQuery(params))).toEqual(params);
+      fc.property(cmds, (seq) => {
+        const model: Model = { seen: new Set(), totalCharges: 0 };
+        const real = createWebhookProcessor();
+        fc.modelRun(() => ({ model, real }), seq);
       })
     );
   });
 });`,
       },
+      {
+        label: 'Python (Hypothesis RuleBasedStateMachine): idempotent event log',
+        language: 'python',
+        code: `from hypothesis import strategies as st
+from hypothesis.stateful import RuleBasedStateMachine, rule
+
+class WebhookStateMachine(RuleBasedStateMachine):
+    def __init__(self):
+        super().__init__()
+        self.processor = WebhookProcessor()
+        self.expected_ids = set()
+
+    @rule(event_id=st.sampled_from(['evt_1', 'evt_2', 'evt_3']), amount=st.integers(1, 5000))
+    def deliver(self, event_id, amount):
+        self.processor.handle_event(event_id, amount)
+        self.expected_ids.add(event_id)
+        assert self.processor.charge_count() == len(self.expected_ids)
+
+TestWebhooks = WebhookStateMachine.TestCase`,
+      },
     ],
-    agentPromptTemplate: `Don't edit tests/properties/. Fix src/ so \`pytest --hypothesis-show-statistics\` exits 0. When a property fails, read the shrunk falsifying example, fix the root cause instead of special-casing that input, and re-run.`,
+    agentPromptTemplate: `Keep the stateful command sequence and model assertions unchanged. Fix the handler's idempotency storage or transition checks so duplicate event IDs and out-of-order deliveries never increase charge_count beyond unique event IDs.`,
     antiCheatChecks: [
-      'Check `git diff --exit-code tests/properties/` so the agent didn\'t loosen the rule.',
-      'Glance at `--hypothesis-show-statistics`: heavy `assume()` filtering hides edge cases.',
-      'Make sure empty strings, zero, negatives, and non-ASCII text actually show up in the strategy.',
+      'Make sure the command list actually generates duplicate event IDs (small ID pool like evt_1..evt_3).',
+      'Check that partial-failure or retry paths are tested with real database constraints (such as a unique index on event_id).',
     ],
     nextSteps: [
-      'Pin any shrunk counterexample as a permanent unit test.',
-      "If the code parses untrusted bytes or regexes from the public internet, add fuzzing next.",
+      'If multiple workers race concurrently against separate network services, model the protocol in Quint or TLA+ (Rung 4).',
     ],
   },
   {
     slug: 'fuzzing-parsers-and-apis',
-    title: 'Fuzz-test parsers and untrusted inputs',
-    shortTitle: 'Fuzzing Parsers',
-    summary: "Run coverage-guided or differential fuzzing in Go (`go test -fuzz`) or Rust (`cargo-fuzz`) to catch panics, hangs, and silent parser drift.",
+    title: 'Fuzz-test parsers and untrusted input boundaries',
+    shortTitle: 'Fuzzing parsers',
+    tier: 'everyday',
+    summary: 'Run coverage-guided or differential fuzzing in Go (go test -fuzz) or Rust (cargo-fuzz) to find panics, hangs, and parser mismatches.',
     rung: 3,
     rungLabel: 'Rung 3 · Fuzzing',
-    languages: ['Rust', 'Go'],
+    languages: ['Go', 'Rust'],
     timeToFirstCheck: '20 min',
     prerequisites: [
-      'A parser, decoder, template handler, or compression function touching external input',
-      'Go 1.18+ (built in) or nightly Rust (for cargo-fuzz)',
+      'A parser, decoder, template handler, or binary framing function handling external bytes',
+      'Go 1.18+ (built in) or Rust nightly (for cargo-fuzz)',
     ],
     installCommands: [
+      '# Go fuzzing is built into Go 1.18+',
       'cargo install cargo-fuzz',
-      '# Go fuzzing ships inside stdlib — nothing to install',
     ],
     verifyCommand: 'go test -fuzz=FuzzParseFrame -fuzztime=30s ./pkg/proto',
-    whenToUse: "Any time code parses untrusted bytes—especially after an agent rewrites a parser for speed. Go's built-in fuzzer takes ten minutes to wire up. Rust's `cargo-fuzz` adds ASan for `unsafe` blocks, though needing nightly is a mild annoyance.",
+    verifyCommands: {
+      go: 'go test -fuzz=FuzzParseFrame -fuzztime=30s ./pkg/proto',
+      rust: 'cargo +nightly fuzz run parse_target -- -max_total_time=60',
+    },
+    whenToUse: "Use this whenever code parses untrusted strings or bytes, especially after an agent rewrites or optimizes a parser. Go ships fuzzing in the standard toolchain; Rust's cargo-fuzz adds AddressSanitizer checks for unsafe code.",
     codeExamples: [
       {
-        label: 'Go (go test -fuzz): crash freedom + canonical round-trip',
+        label: 'Go (go test -fuzz): crash freedom and canonical round-trip',
         language: 'go',
         code: `package proto
 
@@ -189,111 +361,42 @@ fuzz_target!(|data: &[u8]| {
 });`,
       },
     ],
-    agentPromptTemplate: `Run the fuzz target for 60s. If it saves a crash input, minimize it, explain the invariant violation, fix the parser without adding recover() or catch_unwind(), commit the crashing input to the seed corpus, and re-run.`,
+    agentPromptTemplate: `Run the fuzz target for 60 seconds. If it writes a crashing input, minimize it, explain the root cause, fix the parser without adding recover() or catch_unwind(), save the input to the seed corpus, and re-run.`,
     antiCheatChecks: [
-      'Reject diffs that wrap parsing in `recover()` (Go) or `std::panic::catch_unwind` (Rust) just to make panics disappear.',
-      "Check exec/s and coverage: a target that bails out on line 2 reports green forever.",
-      'Add input-size caps if your parser can backtrack quadratically.',
+      'Reject diffs that wrap parsing in recover() (Go) or catch_unwind (Rust) to hide panics.',
+      'Check execution rate and corpus coverage to confirm the target does not return early on most inputs.',
     ],
     nextSteps: [
-      'Keep a 30–60s fuzz budget on PRs and save interesting corpus files from longer nightly runs.',
-      'In Rust, follow up narrow arithmetic bugs with Kani.',
-    ],
-  },
-  {
-    slug: 'rust-kani-bounded-proofs',
-    title: 'Prove small Rust hotspots panic-free with Kani',
-    shortTitle: 'Rust Kani Proofs',
-    summary: 'Symbolically check Rust math, indexing, and `unsafe` helpers for panics, overflows, and boundary bugs fuzzers miss.',
-    rung: 5,
-    rungLabel: 'Rung 5 · SMT & Bounded Proofs',
-    languages: ['Rust'],
-    timeToFirstCheck: '30 min',
-    prerequisites: [
-      'A small, self-contained Rust module (encoding math, fee calc, slicing, `unsafe` helper)',
-      'Linux or macOS host for `kani-verifier`',
-    ],
-    installCommands: [
-      'cargo install --locked kani-verifier',
-      'cargo kani setup',
-    ],
-    verifyCommand: 'cargo kani --concrete-playback=inplace',
-    whenToUse: "Use this where fuzzing hits a wall—narrow arithmetic conditions, bit framing, and `unsafe` pointer math. In AWS's `s2n-quic`, Kani found a `try_fit` boundary bug in 20 seconds after libFuzzer missed it across 16M+ runs. Skip it for heavy I/O or unbounded graph code; `--unwind` tuning gets miserable fast.",
-    codeExamples: [
-      {
-        label: 'src/fee.rs: proof harness with kani::cover! vacuity check',
-        language: 'rust',
-        code: `pub fn calc_fee_bps(amount: u64, bps: u16) -> Option<u64> {
-    if bps > 10_000 {
-        return None;
-    }
-    let wide = (amount as u128).checked_mul(bps as u128)?;
-    let fee = wide / 10_000;
-    u64::try_from(fee).ok()
-}
-
-#[cfg(kani)]
-mod verification {
-    use super::*;
-
-    #[kani::proof]
-    fn verify_fee_never_exceeds_amount() {
-        let amount: u64 = kani::any();
-        let bps: u16 = kani::any();
-        kani::assume(bps <= 10_000);
-
-        let fee = calc_fee_bps(amount, bps);
-        // Fails if assume() accidentally ruled out every valid input
-        kani::cover!(fee.is_some());
-
-        if let Some(f) = fee {
-            assert!(f <= amount);
-        }
-    }
-}`,
-      },
-      {
-        label: 'GitHub Actions step',
-        language: 'yaml',
-        code: `- name: Run Kani proofs
-  uses: model-checking/kani-github-action@v1
-  with:
-    args: --default-unwind 16`,
-      },
-    ],
-    agentPromptTemplate: `Leave the #[kani::proof] harnesses alone unless I approve a change. Run \`cargo kani --concrete-playback=inplace\`. Fix src/ until every assertion passes and every kani::cover! reports SATISFIED.`,
-    antiCheatChecks: [
-      "Always include `kani::cover!(...)` so a bad `kani::assume(...)` can't make the proof vacuous.",
-      'Check `--unwind` values in PR diffs—setting unwind to 1 skips loops instead of checking them.',
-      "Watch for `kani::assume` leaking into non-test production code.",
-    ],
-    nextSteps: [
-      'Commit generated concrete-playback unit tests so regular `cargo test` catches regressions.',
-      'Only move up to Verus if you genuinely need unbounded proofs.',
+      'Run a short fuzz budget on pull requests and a longer nightly job that saves corpus findings.',
     ],
   },
   {
     slug: 'tla-plus-state-machines',
-    title: 'Model-check retries and state machines in Quint / TLA+',
-    shortTitle: 'TLA+ / Quint Models',
-    summary: 'Catch double charges, lost updates, and stuck jobs at design time—before writing the service.',
+    title: 'Model-check distributed retries in Quint or TLA+',
+    shortTitle: 'Quint / TLA+ models',
+    tier: 'advanced',
+    summary: 'Check concurrent retry, lock, and crash sequences in an abstract spec before implementing distributed services.',
     rung: 4,
-    rungLabel: 'Rung 4 · Model Checking',
+    rungLabel: 'Rung 4 · Model checking',
     languages: ['Language-agnostic'],
     timeToFirstCheck: '1 hr',
     prerequisites: [
-      'A workflow with retries, webhooks, locks, queues, or partial crashes',
+      'A concurrent workflow with retries, queues, locks, or partial failures across services',
       'Node.js (Quint) or Java 17+ (TLA+ TLC)',
     ],
     installCommands: [
       'npm install -g @informalsystems/quint',
-      '# Or grab tla2tools.jar if you want classic TLA+',
+      '# Or download tla2tools.jar for classic TLA+',
     ],
     verifyCommand: 'quint verify idempotency.qnt --invariant=noDoubleCharge',
-    whenToUse: "Write a 50-line model before implementing payment retries, distributed locks, or multi-step migrations. TLA+'s syntax looks like 1998 and Java flags can be annoying, which is why Quint is easier for quick specs and coding agents.",
+    verifyCommands: {
+      quint: 'quint verify idempotency.qnt --invariant=noDoubleCharge',
+      'tla+': 'java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC Idempotency.tla -config Idempotency.cfg',
+    },
+    whenToUse: "Use this when multiple workers or services coordinate over unreliable networks. Quint offers TLA+ semantics with a typed TypeScript-like syntax.",
     codeExamples: [
       {
-        label: 'Quint: webhook retries & idempotency keys',
+        label: 'Quint: webhook retries and idempotency keys',
         language: 'quint',
         code: `module idempotency {
   type Status = Idle | Charged
@@ -323,45 +426,108 @@ mod verification {
   }
 
   action step = any { startAndCharge, duplicateRetry }
-
   val noDoubleCharge = charges <= 1
 }`,
       },
-      {
-        label: 'Classic TLA+ CLI run',
-        language: 'bash',
-        code: `java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC Idempotency.tla -config Idempotency.cfg`,
-      },
     ],
-    agentPromptTemplate: `Model the retry/crash flow in Quint with separate non-atomic steps for DB write, external API call, and response delivery. Run \`quint verify\`. If an invariant breaks, print the shortest trace and propose the smallest state-transition fix.`,
+    agentPromptTemplate: `Model the workflow in Quint with separate non-atomic actions for DB writes, external API calls, and retries. Run quint verify. If an invariant fails, print the shortest trace and propose the minimal fix.`,
     antiCheatChecks: [
-      'Check if the agent collapsed two network calls (like charge + DB write) into one atomic step—that hides the exact bug you came to catch.',
-      'Confirm crash and duplicate-delivery actions are actually enabled in `step`.',
-      'Watch step bounds and replica counts: too-small bounds miss 3-step races.',
+      'Check that two separate network calls were not merged into a single atomic step.',
+      'Verify crash and duplicate-message actions are actually enabled in step.',
     ],
     nextSteps: [
-      'Mirror the verified states directly as enums and unique DB constraints in your service.',
-      'Keep the `.qnt` or `.tla` file next to the service README so architecture edits re-run it.',
+      'Translate the verified states into enums and unique database constraints in production code.',
+    ],
+  },
+  {
+    slug: 'rust-kani-bounded-proofs',
+    title: 'Check Rust functions for panics and overflows with Kani',
+    shortTitle: 'Rust Kani proofs',
+    tier: 'advanced',
+    summary: 'Symbolically verify small, critical Rust functions against panics, integer overflow, and out-of-bounds access.',
+    rung: 5,
+    rungLabel: 'Rung 5 · Bounded proofs',
+    languages: ['Rust'],
+    timeToFirstCheck: '30 min',
+    prerequisites: [
+      'A small, self-contained Rust module (arithmetic, framing, indexing, or unsafe helper)',
+      'Linux or macOS host for kani-verifier',
+    ],
+    installCommands: [
+      'cargo install --locked kani-verifier',
+      'cargo kani setup',
+    ],
+    verifyCommand: 'cargo kani --concrete-playback=inplace',
+    verifyCommands: {
+      rust: 'cargo kani --concrete-playback=inplace',
+    },
+    whenToUse: 'Use on Rust functions with narrow arithmetic or bounds conditions where fuzzing stalls. Avoid unbounded loops and heavy I/O.',
+    codeExamples: [
+      {
+        label: 'src/fee.rs: Kani proof harness with cover check',
+        language: 'rust',
+        code: `pub fn calc_fee_bps(amount: u64, bps: u16) -> Option<u64> {
+    if bps > 10_000 {
+        return None;
+    }
+    let wide = (amount as u128).checked_mul(bps as u128)?;
+    u64::try_from(wide / 10_000).ok()
+}
+
+#[cfg(kani)]
+mod verification {
+    use super::*;
+
+    #[kani::proof]
+    fn verify_fee_never_exceeds_amount() {
+        let amount: u64 = kani::any();
+        let bps: u16 = kani::any();
+        kani::assume(bps <= 10_000);
+
+        let fee = calc_fee_bps(amount, bps);
+        kani::cover!(fee.is_some());
+
+        if let Some(f) = fee {
+            assert!(f <= amount);
+        }
+    }
+}`,
+      },
+    ],
+    agentPromptTemplate: `Keep the #[kani::proof] harnesses unchanged. Run cargo kani --concrete-playback=inplace. Fix src/ until all assertions pass and every kani::cover! reports SATISFIED.`,
+    antiCheatChecks: [
+      'Keep at least one kani::cover! per harness so bad assumptions cannot make proofs vacuous.',
+      'Check --unwind values in diffs to ensure loops are not truncated.',
+    ],
+    nextSteps: [
+      'Commit generated concrete-playback unit tests so cargo test guards regressions.',
     ],
   },
   {
     slug: 'dafny-verified-algorithms',
-    title: 'Compile a small verified kernel from Dafny',
-    shortTitle: 'Dafny Verified Core',
-    summary: 'Verify one gnarly algorithm with Z3 inside Dafny and compile it out to Python, Go, JS, or C#.',
+    title: 'Compile a verified core module from Dafny',
+    shortTitle: 'Dafny verified core',
+    tier: 'advanced',
+    summary: 'Write a small algorithm with pre/postconditions verified by Z3 in Dafny, then compile it to Python, Go, JS, or C#.',
     rung: 5,
-    rungLabel: 'Rung 5 · SMT & Bounded Proofs',
+    rungLabel: 'Rung 5 · Bounded proofs',
     languages: ['Dafny', 'Python', 'Go', 'TypeScript'],
     timeToFirstCheck: '45 min',
     prerequisites: [
-      'One standalone algorithm (ledger math, allocation, scheduling, access rules)',
+      'One standalone algorithm (ledger math, allocation, scheduling, or policy rules)',
       '.NET SDK (for the Dafny CLI)',
     ],
     installCommands: [
       'dotnet tool install --global dafny',
     ],
-    verifyCommand: 'dafny verify ledger.dfy && dafny build --target:py ledger.dfy',
-    whenToUse: "Good middle ground when your service runs in Python, Go, or JS and you want Z3-checked correctness on one critical 50-line module without learning Lean 4. Skip it for anything glued tightly to web frameworks—the generated wrapper types add friction.",
+    verifyCommand: 'dafny verify ledger.dfy',
+    verifyCommands: {
+      dafny: 'dafny verify ledger.dfy',
+      python: 'dafny verify ledger.dfy && dafny build --target:py ledger.dfy',
+      go: 'dafny verify ledger.dfy && dafny build --target:go ledger.dfy',
+      typescript: 'dafny verify ledger.dfy && dafny build --target:js ledger.dfy',
+    },
+    whenToUse: 'Use when your main service is in Python, Go, or JS and one compact core module justifies Z3-verified correctness without moving to Lean 4.',
     codeExamples: [
       {
         label: 'ledger.dfy: balance-conserving transfer',
@@ -379,46 +545,42 @@ mod verification {
   return fromBal - amount, toBal + amount, true;
 }`,
       },
-      {
-        label: 'Compile to your app language',
-        language: 'bash',
-        code: `dafny verify ledger.dfy
-dafny build --target:py ledger.dfy   # or --target:go, --target:js, --target:cs`,
-      },
     ],
-    agentPromptTemplate: `Keep all \`requires\` and \`ensures\` clauses untouched. Fill in the method body and loop invariants until \`dafny verify ledger.dfy\` exits 0 with zero \`assume\` statements.`,
+    agentPromptTemplate: `Keep all requires and ensures clauses unchanged. Implement the method body and loop invariants until dafny verify ledger.dfy exits 0 with zero assume statements.`,
     antiCheatChecks: [
-      'Grep `.dfy` diffs for `assume`, `{:verify false}`, and `expect`.',
-      "Check `requires` clauses—make sure production callers actually enforce them.",
-      'Never hand-edit the generated `.py`/`.go`/`.js` output; regenerate it from `.dfy`.',
+      'Search diffs for assume, {:verify false}, and expect.',
+      'Regenerate target language files from .dfy instead of editing generated output by hand.',
     ],
     nextSteps: [
-      'Hide the compiled Dafny module behind a narrow typed wrapper in your main service.',
+      'Wrap the compiled Dafny module behind a narrow typed interface in your app.',
     ],
   },
   {
     slug: 'lean4-ai-proof-loop',
-    title: 'Wire Lean 4 + lean-lsp-mcp into an agent loop',
-    shortTitle: 'Lean 4 + AI Proof Loop',
-    summary: 'Keep theorem statements human-audited, let an agent grind out the tactics, and reject `sorry` via `#print axioms`.',
+    title: 'Run Lean 4 with lean-lsp-mcp for proof tasks',
+    shortTitle: 'Lean 4 proof loop',
+    tier: 'advanced',
+    summary: 'Separate human-reviewed theorem statements from agent-written proof tactics and block sorry with #print axioms.',
     rung: 6,
-    rungLabel: 'Rung 6 · Formal Proofs',
+    rungLabel: 'Rung 6 · Formal proofs',
     languages: ['Lean 4'],
     timeToFirstCheck: '1 hr',
     prerequisites: [
-      'Something actually worth an unbounded proof (policy engine, crypto helper, compiler pass)',
-      'elan + an MCP-capable coding agent',
+      'A specification that genuinely requires an unbounded mathematical proof',
+      'elan and an MCP-capable coding agent',
     ],
     installCommands: [
       'curl https://elan.lean-lang.org/elan-init.sh -sSf | sh',
       'lake new verified-core && cd verified-core',
-      '# Wire lean-lsp-mcp into your agent MCP config',
     ],
     verifyCommand: 'lake build && lake env lean CheckAxioms.lean',
-    whenToUse: "When Rungs 1–5 leave unacceptable risk. AI proof models like Leanstral and DeepSeek-Prover-V2 make tactic search much cheaper, and Lean's kernel doesn't care if the model lied—invalid steps simply fail to compile.",
+    verifyCommands: {
+      lean4: 'lake build && lake env lean CheckAxioms.lean',
+    },
+    whenToUse: 'Use for authorization engines, crypto primitives, compilers, or protocol specs when Rungs 1 through 5 are insufficient.',
     codeExamples: [
       {
-        label: 'Spec.lean: audit the signature, delegate the proof',
+        label: 'Spec.lean: audit the theorem statement separately from proof tactics',
         language: 'lean',
         code: `def clamp (lo hi x : Int) : Int :=
   if x < lo then lo
@@ -435,21 +597,20 @@ theorem clamp_in_bounds (lo hi x : Int) (h : lo <= hi) :
     · constructor <;> omega`,
       },
       {
-        label: 'CheckAxioms.lean: block sorryAx in CI',
+        label: 'CheckAxioms.lean: verify no sorryAx in CI',
         language: 'lean',
         code: `import VerifiedCore.Spec
 
 #print axioms clamp_in_bounds`,
       },
     ],
-    agentPromptTemplate: `Don't edit any \`def\` or \`theorem\` signature in Spec.lean. Use lean-lsp-mcp / \`lake build\` to finish every proof without \`sorry\`, \`admit\`, or custom \`axiom\` declarations. Run \`#print axioms\` and paste the output.`,
+    agentPromptTemplate: `Do not modify any def or theorem signature in Spec.lean. Use lean-lsp-mcp and lake build to complete every proof without sorry, admit, or custom axiom declarations. Run #print axioms and report the exact output.`,
     antiCheatChecks: [
-      'Fail CI on `rg -n "\\b(sorry|admit|axiom)\\b" .`.',
-      'Inspect `#print axioms`: reject `sorryAx` or unexpected axioms like `Lean.ofReduceBool`.',
-      'Put `Spec.lean` (human-reviewed) and `Proofs.lean` (agent-written) in separate files so PR diffs stay readable.',
+      'Fail CI on sorry, admit, or custom axiom declarations.',
+      'Check #print axioms output to reject sorryAx or unexpected axioms.',
     ],
     nextSteps: [
-      'Check how AWS Cedar pairs Lean 4 specs with differential testing in Case Studies.',
+      'See the AWS Cedar case study for pairing Lean 4 specifications with differential random testing.',
     ],
   },
 ];

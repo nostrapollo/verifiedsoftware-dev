@@ -1,57 +1,77 @@
 ---
+const unitCode = `// checkout.ts
+export function applyDiscount(
+  cents: number,
+  pct: number,
+  credit: number
+) {
+  return Math.max(0, cents * (1 - pct / 100) - credit);
+}
+
+expect(applyDiscount(10000, 20, 500)).toBe(7500);
+expect(applyDiscount(5000, 10, 0)).toBe(4500);`;
+
+const propCode = `fc.assert(fc.property(
+  fc.nat(1_000_000),
+  fc.integer({ min: 0, max: 100 }),
+  fc.nat(100_000),
+  (cents, pct, credit) => {
+    const total = applyDiscount(cents, pct, credit);
+    return Number.isInteger(total);
+  }
+));`;
 ---
 
 <div class="bg-surface border border-border rounded-md overflow-hidden shadow-[0_1px_3px_rgba(20,21,23,0.04)]">
-  <!-- Top instrument bar -->
+  <!-- Top bar -->
   <div class="bg-surface-alt border-b border-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
     <span class="text-text-primary font-medium tracking-wider uppercase">
-      Real Bug · AWS s2n-quic · try_fit
+      Checkout Discount Bug · TypeScript
     </span>
-    <span class="text-text-muted uppercase tracking-wider">Rust · libFuzzer vs. Kani</span>
+    <span class="text-text-muted uppercase tracking-wider">Vitest vs. fast-check</span>
   </div>
 
   <!-- Split comparison -->
   <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
-    <!-- Left: Fuzzing missed sparse boundary -->
-    <div class="p-5 flex flex-col">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">Differential Fuzzing</span>
-        <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-warn-bg text-warn border border-warn/25 tabular">
-          16M+ RUNS · MISSED
+    <!-- Left: Agent-written unit tests -->
+    <div class="p-4 sm:p-5 flex flex-col min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">Agent Unit Tests</span>
+        <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-warn-bg text-warn border border-warn/25">
+          2 passed · missed bug
         </span>
       </div>
-      <p class="text-sm text-text-primary leading-relaxed mb-3">
-        <code>try_fit</code> calculates how many bytes fit into a QUIC stream frame when variable-length integer headers shift size right at exact capacity boundaries.
-      </p>
+      <pre class="font-mono text-[11px] sm:text-xs leading-relaxed text-text-primary bg-bg border border-border rounded p-3.5 overflow-x-auto max-w-full mb-3"><code set:text={unitCode}></code></pre>
       <p class="text-xs text-text-secondary leading-relaxed mt-auto">
-        AWS ran differential property tests under <code>libFuzzer</code> for over 16 million iterations. Coverage guidance had no gradient pointing toward that exact boundary, so the assertion never fired.
+        Both tests used round dollar amounts. Fractional cents slipped into production.
       </p>
     </div>
 
-    <!-- Right: Kani found it in 20s -->
-    <div class="p-5 flex flex-col">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">Symbolic Check (Kani)</span>
+    <!-- Right: Property test -->
+    <div class="p-4 sm:p-5 flex flex-col min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">Property Test</span>
         <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-fail-bg text-fail border border-fail/25 tabular">
-          FOUND IN 20 SECONDS
+          Failed in 18 ms
         </span>
       </div>
-      <div class="bg-fail-bg border border-fail/25 border-l-2 border-l-fail rounded p-3 font-mono text-xs text-fail leading-relaxed mb-3">
-        <div class="font-semibold mb-1">Assertion tripped at encoding boundary</div>
-        <div>Kani encodes all bit patterns symbolically and emits a concrete unit test via:</div>
-        <div class="mt-1 text-[11px] font-medium">cargo kani --concrete-playback=inplace</div>
+      <pre class="font-mono text-[11px] sm:text-xs leading-relaxed text-text-primary bg-bg border border-border rounded p-3.5 overflow-x-auto max-w-full mb-3"><code set:text={propCode}></code></pre>
+      <div class="bg-fail-bg border border-fail/25 border-l-2 border-l-fail rounded p-3 font-mono text-[11px] sm:text-xs text-fail leading-relaxed mt-auto break-words">
+        <div class="font-semibold mb-0.5">Counterexample: [1, 1, 0]</div>
+        <div>applyDiscount(1, 1, 0) returned 0.99</div>
+        <div class="text-[11px] opacity-90">Payment APIs like Stripe reject non-integer cents.</div>
       </div>
-      <p class="text-xs text-text-secondary leading-relaxed mt-auto">
-        Doesn't replace fuzzing—point Kani at big unbounded loops and you'll fight <code>--unwind</code> all day. Fuzz wide, then aim Kani at narrow math.
-      </p>
     </div>
   </div>
 
-  <!-- Bottom source strip -->
-  <div class="bg-bg border-t border-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-text-muted">
-    <span>Source: AWS Kani Rust Verifier experience report (s2n-quic / Firecracker)</span>
-    <a href="/case-studies/#aws-kani" class="text-accent hover:text-accent-dim underline underline-offset-2">
-      Read case study &rarr;
+  <!-- Bottom fix strip -->
+  <div class="bg-pass-bg border-t border-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+    <span class="text-text-primary">
+      <span class="text-pass font-semibold mr-1.5">Fix:</span>
+      Paste the counterexample back to your agent and round explicitly with <code>Math.round</code>.
+    </span>
+    <a href="/recipes/property-testing-ai-code/" class="text-accent hover:text-accent-dim underline underline-offset-2 shrink-0">
+      Open TypeScript / Python recipe &rarr;
     </a>
   </div>
 </div>

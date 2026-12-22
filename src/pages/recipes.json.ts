@@ -4,7 +4,7 @@ import { SITE_ORIGIN } from '../data/pages-md';
 
 export const GET: APIRoute = async () => {
   const payload = {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     source: `${SITE_ORIGIN}/recipes/`,
     markdownUrl: `${SITE_ORIGIN}/recipes.md`,
     generatedAt: new Date().toISOString(),
@@ -13,6 +13,7 @@ export const GET: APIRoute = async () => {
       slug: r.slug,
       title: r.title,
       shortTitle: r.shortTitle,
+      tier: r.tier,
       summary: r.summary,
       rung: r.rung,
       rungLabel: r.rungLabel,
@@ -20,9 +21,12 @@ export const GET: APIRoute = async () => {
       timeToFirstCheck: r.timeToFirstCheck,
       url: `${SITE_ORIGIN}/recipes/${r.slug}/`,
       markdownUrl: `${SITE_ORIGIN}/recipes/${r.slug}.md`,
+      prerequisites: r.prerequisites,
       installCommands: r.installCommands,
       verifyCommand: r.verifyCommand,
+      verifyCommands: r.verifyCommands,
       whenToUse: r.whenToUse,
+      codeExamples: r.codeExamples,
       agentPromptTemplate: r.agentPromptTemplate,
       antiCheatChecks: r.antiCheatChecks,
     })),

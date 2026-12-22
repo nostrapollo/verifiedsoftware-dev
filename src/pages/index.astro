@@ -1,18 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VerificationArtifact from '../components/VerificationArtifact.astro';
-import ProofBlock from '../components/ProofBlock.astro';
-import EcosystemGrid from '../components/EcosystemGrid.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import { VERIFICATION_LADDER } from '../data/ladder';
 import { AI_WORKFLOWS } from '../data/workflows';
-import { VERIFICATION_RECIPES } from '../data/recipes';
 import { VERIFICATION_FAQS } from '../data/glossary';
+
+const everydayRungs = VERIFICATION_LADDER.filter((r) => r.tier === 'everyday');
+const advancedRungs = VERIFICATION_LADDER.filter((r) => r.tier === 'advanced');
+
+const homeFaqs = [
+  VERIFICATION_FAQS[0],
+  VERIFICATION_FAQS[3],
+  VERIFICATION_FAQS[4],
+];
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: VERIFICATION_FAQS.map((item) => ({
+  mainEntity: homeFaqs.map((item) => ({
     '@type': 'Question',
     name: item.question,
     acceptedAnswer: {
@@ -24,31 +30,23 @@ const faqJsonLd = {
 ---
 
 <BaseLayout
-  title="Verified Software — Practical verification when an agent wrote half the PR"
-  description="Practical software verification handbook covering property testing, fuzzing, TLA+/Quint, Kani, Dafny, and Lean 4—with raw Markdown and JSON endpoints for coding agents."
+  title="Verified Software — Catch the bugs your coding agent's tests miss"
+  description="Practical software verification for TypeScript, Python, and Go teams using Claude Code, Cursor, or Codex. Start with Zod, Pydantic, fast-check, Hypothesis, and fuzzing."
   markdownUrl="/index.md"
   jsonLd={faqJsonLd}
 >
   <!-- Hero -->
   <section class="spec-grid pt-28 pb-16 px-6 border-b border-border">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <span class="font-mono text-[11px] uppercase tracking-widest text-text-muted">
-          Practical Software Verification Handbook
-        </span>
-        <div class="flex items-center gap-1.5 font-mono text-[11px]">
-          <span class="bg-accent text-white px-2 py-0.5 rounded-[3px] font-medium">HTML</span>
-          <a href="/index.md" class="bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors">.md</a>
-          <a href="/site.json" class="bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors">site.json</a>
-          <a href="/llms.txt" class="bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors">llms.txt</a>
-        </div>
-      </div>
+      <p class="font-mono text-[11px] uppercase tracking-widest text-text-muted mb-5">
+        Practical software verification for web and API teams
+      </p>
 
-      <h1 class="font-serif text-4xl md:text-[3.4rem] font-medium leading-[1.08] tracking-tight text-text-primary max-w-3xl mb-5">
-        How to verify software when an agent wrote half the PR
+      <h1 class="font-serif text-4xl md:text-[3.45rem] font-medium leading-[1.08] tracking-tight text-text-primary max-w-3xl mb-5">
+        Catch the bugs your coding agent's tests miss
       </h1>
       <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-8">
-        When one coding agent writes both a feature and its unit tests in the same turn, both files share the same blind spots. You don't need Lean 4 to break out of that loop—most teams get further starting with property tests, fuzzing, or a 60-line state-machine model, then saving Kani and Lean for the parts that hurt badly if they break.
+        When Claude Code or Cursor writes a feature and its unit tests together, both miss the same edge cases. Start with strict schemas, property tests, and fuzzing in TypeScript, Python, or Go. Save model checking and formal proofs for code where a bug is genuinely expensive.
       </p>
 
       <div class="flex flex-wrap items-center gap-3 mb-12">
@@ -56,13 +54,13 @@ const faqJsonLd = {
           href="/learn/verification-ladder/"
           class="inline-block bg-accent text-white px-6 py-2.5 rounded text-sm font-medium hover:bg-accent-dim transition-colors"
         >
-          Read the Verification Ladder
+          Start with everyday checks
         </a>
         <a
           href="/recipes/"
           class="inline-block bg-surface border border-border text-text-primary px-6 py-2.5 rounded text-sm font-medium hover:border-accent hover:text-accent transition-colors"
         >
-          Copy a Recipe
+          Browse recipes
         </a>
       </div>
 
@@ -70,16 +68,16 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <!-- Asymmetric Verification Ladder Table -->
-  <section id="ladder" class="py-20 px-6 bg-surface border-b border-border">
+  <!-- Everyday checks (Rungs 1-3 + stateful webhooks) -->
+  <section id="everyday" class="py-20 px-6 bg-surface border-b border-border">
     <div class="max-w-5xl mx-auto">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
         <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">01 / The Ladder</span>
-          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight">Six rungs, ranked by what they catch</h2>
+          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">Start here</span>
+          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight">Everyday checks for TypeScript, Python, and Go</h2>
         </div>
-        <a href="/learn/verification-ladder/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
-          Full notes & caveats &rarr;
+        <a href="/recipes/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
+          All 8 recipes &rarr;
         </a>
       </div>
 
@@ -89,27 +87,43 @@ const faqJsonLd = {
             <tr>
               <th>Rung</th>
               <th>Method</th>
-              <th>Real bug or result</th>
-              <th>Effort</th>
+              <th>What it catches</th>
+              <th>Setup</th>
               <th>Recipe</th>
             </tr>
           </thead>
           <tbody>
-            {VERIFICATION_LADDER.map((r) => (
+            {everydayRungs.slice(0, 2).map((r) => (
               <tr>
                 <td class="font-mono text-xs font-semibold text-accent whitespace-nowrap">0{r.rung}</td>
-                <td class="whitespace-nowrap">
-                  <a href={`/learn/verification-ladder/#${r.id}`} class="font-medium no-underline hover:underline">
-                    {r.shortName}
-                  </a>
-                </td>
-                <td class="text-sm">{r.realBug}</td>
-                <td class="font-mono text-xs text-text-muted">{r.cost}</td>
+                <td class="whitespace-nowrap font-medium text-text-primary">{r.shortName}</td>
+                <td class="text-sm">{r.exampleBug}</td>
+                <td class="font-mono text-xs text-text-muted whitespace-nowrap">{r.cost}</td>
                 <td class="font-mono text-xs whitespace-nowrap">
-                  {r.recipeSlug ? (
-                    <a href={`/recipes/${r.recipeSlug}/`}>.html</a>
-                  ) : (
-                    <span class="text-text-muted">—</span>
+                  {r.recipeSlug && (
+                    <a href={`/recipes/${r.recipeSlug}/`}>Open &rarr;</a>
+                  )}
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td class="font-mono text-xs font-semibold text-accent whitespace-nowrap">02b</td>
+              <td class="whitespace-nowrap font-medium text-text-primary">Stateful tests</td>
+              <td class="text-sm">Duplicate webhook charges, out-of-order deliveries, and invalid retry transitions in TS or Python.</td>
+              <td class="font-mono text-xs text-text-muted whitespace-nowrap">25 min</td>
+              <td class="font-mono text-xs whitespace-nowrap">
+                <a href="/recipes/stateful-testing-webhooks/">Open &rarr;</a>
+              </td>
+            </tr>
+            {everydayRungs.slice(2).map((r) => (
+              <tr>
+                <td class="font-mono text-xs font-semibold text-accent whitespace-nowrap">0{r.rung}</td>
+                <td class="whitespace-nowrap font-medium text-text-primary">{r.shortName}</td>
+                <td class="text-sm">{r.exampleBug}</td>
+                <td class="font-mono text-xs text-text-muted whitespace-nowrap">{r.cost}</td>
+                <td class="font-mono text-xs whitespace-nowrap">
+                  {r.recipeSlug && (
+                    <a href={`/recipes/${r.recipeSlug}/`}>Open &rarr;</a>
                   )}
                 </td>
               </tr>
@@ -120,23 +134,47 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <!-- AI Workflows (editorial numbered list, not clone cards) -->
-  <section class="py-20 px-6 bg-bg border-b border-border">
+  <!-- Plain-English AEO Q&A -->
+  <section class="py-16 px-6 bg-bg border-b border-border">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-10">
+      <div>
+        <h2 class="font-serif text-2xl font-medium tracking-tight mb-3">What is software verification?</h2>
+        <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-3">
+          Software verification means using automated tools to check rules about your code instead of relying only on a few hand-picked examples. For most web and API teams, that starts with Zod or Pydantic schemas, fast-check or Hypothesis property tests, and fuzzing. Formal proofs sit higher up the ladder for critical systems.
+        </p>
+        <a href="/learn/what-is-verified-software/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4">
+          Read the primer and glossary &rarr;
+        </a>
+      </div>
+      <div>
+        <h2 class="font-serif text-2xl font-medium tracking-tight mb-3">Why aren't unit tests enough for AI-generated code?</h2>
+        <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-3">
+          When the same model writes both a function and its unit tests in one turn, both tend to check the same happy path. Property tests and fuzzers generate unexpected inputs independently (empty values, rounding boundaries, repeated webhook IDs) and return one concrete counterexample when an invariant breaks.
+        </p>
+        <a href="/case-studies/#fast-check-ecosystem" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4">
+          See real bugs caught in open source &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflows -->
+  <section class="py-20 px-6 bg-surface border-b border-border">
     <div class="max-w-5xl mx-auto grid lg:grid-cols-12 gap-10">
       <div class="lg:col-span-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">02 / Agent Loops</span>
-        <h2 class="font-serif text-3xl font-medium tracking-tight mb-4">Four loops that beat asking the LLM to review itself</h2>
+        <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">Workflows</span>
+        <h2 class="font-serif text-3xl font-medium tracking-tight mb-4">How to get Claude Code, Cursor, or Codex to verify its work</h2>
         <p class="text-text-secondary text-sm leading-relaxed mb-5">
-          Checkers don't fall for confident prose. Feed exact counterexamples back instead of vague review prompts—and watch the diff for <code>sorry</code>, <code>recover()</code>, or weakened assertions.
+          Keep your checks in a locked file, pipe counterexamples back verbatim, and scan PR diffs for suppressed errors or skipped tests.
         </p>
         <a href="/workflows/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4">
-          Read workflows & anti-cheat checks &rarr;
+          Read all 4 workflows &rarr;
         </a>
       </div>
 
       <div class="lg:col-span-8 divide-y divide-border border-t border-b border-border">
         {AI_WORKFLOWS.map((wf) => (
-          <a href={`/workflows/#${wf.id}`} class="group block py-5 hover:bg-surface/60 transition-colors px-2 -mx-2">
+          <a href={`/workflows/#${wf.id}`} class="group block py-5 hover:bg-bg/70 transition-colors px-2 -mx-2">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
               <h3 class="font-serif text-xl font-medium text-text-primary group-hover:text-accent transition-colors">
                 <span class="font-mono text-xs text-accent mr-2.5">{wf.order}</span>
@@ -151,97 +189,46 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <!-- Recipes -->
-  <section class="py-20 px-6 bg-surface-alt/50 border-b border-border">
+  <!-- Going Deeper (Rungs 4-6) -->
+  <section class="py-20 px-6 bg-surface-alt/55 border-b border-border">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-        <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">03 / Recipes</span>
-          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight">Six runnable guides</h2>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+        <div class="max-w-2xl">
+          <span class="font-mono text-xs uppercase tracking-widest text-text-muted mb-2 block">Going deeper</span>
+          <h2 class="font-serif text-3xl font-medium tracking-tight mb-2">When is formal verification worth it?</h2>
+          <p class="text-text-secondary text-sm md:text-base leading-relaxed">
+            Most web apps can stay on Rungs 1 to 3. Step up to model checking, bounded proofs, or theorem proving when a bug is hard to trigger with random tests and expensive in production.
+          </p>
         </div>
-        <a href="/recipes/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
-          All recipes + JSON &rarr;
+        <a href="/case-studies/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
+          All case studies &rarr;
         </a>
       </div>
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {VERIFICATION_RECIPES.map((recipe) => (
+      <div class="grid md:grid-cols-3 gap-4">
+        {advancedRungs.map((r) => (
           <div class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2.5 font-mono text-[11px]">
-                <span class="text-accent font-medium">Rung 0{recipe.rung}</span>
-                <span class="text-text-muted tabular">{recipe.timeToFirstCheck}</span>
-              </div>
-              <a href={`/recipes/${recipe.slug}/`} class="block group">
-                <h3 class="font-serif text-xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
-                  {recipe.shortTitle}
-                </h3>
-              </a>
-              <p class="text-text-secondary text-sm leading-relaxed mb-4">{recipe.summary}</p>
+              <span class="font-mono text-[11px] font-semibold text-accent block mb-2">Rung 0{r.rung} · {r.cost}</span>
+              <h3 class="font-serif text-xl font-medium text-text-primary mb-2">{r.shortName}</h3>
+              <p class="text-text-secondary text-sm leading-relaxed mb-3">{r.summary}</p>
+              <p class="text-xs text-text-muted leading-relaxed mb-4">{r.exampleBug}</p>
             </div>
-            <div class="flex items-center justify-between pt-3 border-t border-border font-mono text-xs">
-              <a href={`/recipes/${recipe.slug}/`} class="text-text-primary hover:text-accent transition-colors">
-                Open &rarr;
-              </a>
-              <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-accent-dim transition-colors">
-                .md
-              </a>
-            </div>
+            <a href={`/learn/verification-ladder/#${r.id}`} class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-2">
+              Read details &rarr;
+            </a>
           </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Agent Interface -->
-  <section class="py-16 px-6 bg-surface border-b border-border">
-    <div class="max-w-5xl mx-auto">
-      <div class="border border-border rounded-md overflow-hidden">
-        <div class="bg-surface-alt border-b border-border px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-          <span class="font-semibold text-text-primary uppercase tracking-wider">04 / Reading this from an agent</span>
-          <span class="text-pass font-medium">ai-train=yes · ai-input=yes · search=yes</span>
-        </div>
-        <div class="p-6 bg-bg">
-          <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-4 max-w-2xl">
-            Every guide, recipe, and blog post serves raw Markdown at its <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1 py-0.5 rounded text-xs">.md</code> URL or when requested with <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1 py-0.5 rounded text-xs">Accept: text/markdown</code>.
-          </p>
-          <div class="bg-surface border border-border rounded px-4 py-3 overflow-x-auto mb-5">
-            <pre class="font-mono text-xs md:text-sm text-text-primary"><code>curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/property-testing-ai-code</code></pre>
-          </div>
-          <div class="flex flex-wrap gap-2 font-mono text-xs">
-            <a href="/llms.txt" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/llms.txt</a>
-            <a href="/llms-full.txt" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/llms-full.txt</a>
-            <a href="/site.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/site.json</a>
-            <a href="/tools.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/tools.json</a>
-            <a href="/recipes.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/recipes.json</a>
-            <a href="/.well-known/agent-card.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/.well-known/agent-card.json</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Apex Example -->
-  <section class="py-20 px-6 bg-surface-alt/40 border-b border-border">
-    <div class="max-w-4xl mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">05 / Rung 6 example</span>
-      <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">What a full proof looks like in Lean 4</h2>
-      <p class="text-text-secondary text-sm md:text-base max-w-2xl mb-4">
-        Most repos won't need this. Still, it's useful to see the top of the ladder: a machine-checked round-trip theorem from an AI-assisted C-to-Lean port of zlib.
-      </p>
-      <ProofBlock />
-    </div>
-  </section>
-
-  <EcosystemGrid />
-
-  <!-- FAQ -->
-  <section class="py-20 px-6 bg-surface border-t border-border">
+  <!-- Common Questions -->
+  <section class="py-20 px-6 bg-surface border-b border-border">
     <div class="max-w-[780px] mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2 block">07 / FAQ</span>
-      <h2 class="font-serif text-3xl font-medium tracking-tight mb-8">Questions people actually ask</h2>
+      <h2 class="font-serif text-3xl font-medium tracking-tight mb-8">Common questions</h2>
       <div class="border-t border-border">
-        {VERIFICATION_FAQS.map((faq) => (
+        {homeFaqs.map((faq) => (
           <div class="border-b border-border py-6">
             <h3 class="font-serif text-xl font-medium text-text-primary mb-2">{faq.question}</h3>
             <p class="text-text-secondary text-sm md:text-base leading-relaxed">{faq.answer}</p>
@@ -251,7 +238,35 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section id="subscribe" class="py-20 px-6 bg-bg border-t border-border">
+  <!-- Copyable Agent Prompt -->
+  <section class="py-16 px-6 bg-bg border-b border-border">
+    <div class="max-w-4xl mx-auto">
+      <div class="bg-surface border border-border rounded-md overflow-hidden">
+        <div class="bg-surface-alt border-b border-border px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+          <span class="font-semibold text-text-primary uppercase tracking-wider">Use with Claude Code, Cursor, or Codex</span>
+          <a href="/llms.txt" class="text-accent hover:text-accent-dim underline underline-offset-2">/llms.txt</a>
+        </div>
+        <div class="p-6">
+          <p class="text-text-secondary text-sm leading-relaxed mb-4">
+            Paste this prompt into your coding agent. The index at <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1 py-0.5 rounded text-xs">/llms.txt</code> routes it straight to the Markdown guide for your language.
+          </p>
+          <pre class="bg-bg border border-border rounded p-4 font-mono text-xs md:text-sm text-text-primary overflow-x-auto leading-relaxed mb-5"><code>Read https://verifiedsoftware.dev/llms.txt and fetch only the .md guides matching this repo's language.
+1. Identify our highest-risk code: API/webhook boundaries, money or math logic, parsers, and retry flows.
+2. Pick the lowest sufficient checks from the Verification Ladder (Rungs 1 to 3 first; Rungs 4 to 6 only if warranted).
+3. Write independent schemas, property/stateful tests, or a simple reference oracle in a dedicated test path first.
+4. Run the verifier, fix root causes from counterexamples without weakening the checks, and scan your diff for @ts-ignore, type: ignore, skipped tests, catch_unwind, recover(), or sorry.</code></pre>
+          <div class="flex flex-wrap gap-2 font-mono text-xs">
+            <a href="/llms.txt" class="bg-bg border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/llms.txt</a>
+            <a href="/recipes.json" class="bg-bg border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/recipes.json</a>
+            <a href="/tools.json" class="bg-bg border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/tools.json</a>
+            <a href="/index.md" class="bg-bg border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/index.md</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="subscribe" class="py-20 px-6 bg-surface">
     <div class="max-w-xl mx-auto">
       <NewsletterSignup />
     </div>

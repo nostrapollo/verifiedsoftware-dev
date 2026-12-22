@@ -6,8 +6,8 @@ import { AI_WORKFLOWS, ANTI_CHEAT_CHECKLIST } from '../data/workflows';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'HowTo',
-  name: 'How to Verify AI-Generated Software',
-  description: 'Four practical loops for using types, property tests, fuzzers, model checkers, and proof assistants alongside AI coding agents.',
+  name: 'How to get Claude Code, Cursor, or Codex to verify its work',
+  description: 'Four practical loops for pairing AI coding agents with locked checks, counterexamples, differential oracles, and diff audits.',
   step: AI_WORKFLOWS.map((w, idx) => ({
     '@type': 'HowToStep',
     position: idx + 1,
@@ -19,19 +19,32 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title="AI Coding + Verification Workflows — Verified Software"
-  description="Spec-first prompting, verifier-in-the-loop iteration, differential oracles, and anti-reward-hacking checklists for AI coding agents."
+  title="How to get Claude Code, Cursor, or Codex to verify its work — Verified Software"
+  description="Four practical loops for pairing AI coding agents with locked checks, counterexamples, differential oracles, and diff audits."
   markdownUrl="/workflows.md"
   jsonLd={jsonLd}
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-5xl mx-auto">
-      <FormatBar docId="SPEC VS-03 · AI WORKFLOWS" markdownUrl="/workflows.md" />
+      <FormatBar docId="GUIDE 03 · WORKFLOWS" markdownUrl="/workflows.md" />
 
-      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">AI coding + verification workflows</h1>
-      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-12">
-        Asking an LLM to review its own diff misses subtle state bugs. These four loops wire real checkers into the agent cycle so failures come back as concrete inputs instead of vibes.
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">How to get Claude Code, Cursor, or Codex to verify its work</h1>
+      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-10">
+        Reviewing large AI-generated diffs line by line is slow and misses subtle edge cases. These four habits put deterministic checks inside the coding loop so agents fix concrete counterexamples instead of guessing.
       </p>
+
+      <!-- Copyable repo prompt -->
+      <div class="bg-surface border border-border rounded-md overflow-hidden mb-14">
+        <div class="bg-surface-alt border-b border-border px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+          <span class="font-semibold text-text-primary uppercase tracking-wider">Copyable prompt for your repo</span>
+          <a href="/llms.txt" class="text-accent underline underline-offset-2">/llms.txt</a>
+        </div>
+        <pre class="p-5 font-mono text-xs md:text-sm text-text-primary overflow-x-auto leading-relaxed"><code>Read https://verifiedsoftware.dev/llms.txt and fetch only the .md guides matching this repo's language.
+1. Identify high-risk code: API/webhook boundaries, money or math logic, parsers, and retry flows.
+2. Pick the lowest sufficient checks from the Verification Ladder (Rungs 1 to 3 first).
+3. Write schemas, property/stateful tests, or a simple reference oracle in a dedicated test path first.
+4. Run the verifier, fix root causes from counterexamples without weakening the checks, and scan your diff for escape hatches.</code></pre>
+      </div>
 
       <div class="space-y-8 mb-16">
         {AI_WORKFLOWS.map((wf) => (
@@ -45,7 +58,7 @@ const jsonLd = {
               <h2 class="font-serif text-2xl md:text-3xl font-medium mb-2.5">{wf.title}</h2>
               <p class="text-text-primary text-base leading-relaxed mb-3">{wf.summary}</p>
               <p class="text-text-secondary text-sm leading-relaxed mb-5">
-                <strong class="text-text-primary">Why it matters:</strong> {wf.problem}
+                <strong class="text-text-primary">Why it helps:</strong> {wf.problem}
               </p>
 
               <ol class="list-decimal list-inside space-y-2 text-text-secondary text-sm leading-relaxed mb-6">
@@ -65,20 +78,18 @@ const jsonLd = {
         ))}
       </div>
 
-      <!-- Anti-cheat checklist -->
       <div class="mb-12">
-        <span class="font-mono text-xs uppercase tracking-widest text-fail font-medium mb-2.5 block">Spec Auditing · Risk Control</span>
-        <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Anti-reward-hacking checklist</h2>
+        <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Diff checks to run before merging</h2>
         <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-6 max-w-2xl">
-          Coding agents optimize for exit code 0. Watch for these five shortcuts whenever an agent modifies tests, specs, or proofs.
+          Watch for these five shortcuts whenever a coding agent edits tests, specs, or verification configs.
         </p>
 
-        <div class="prose max-w-none border-l-2 border-l-fail pl-0">
+        <div class="prose max-w-none">
           <table>
             <thead>
               <tr>
                 <th>Shortcut</th>
-                <th>How agents do it</th>
+                <th>What happens</th>
                 <th>How to catch it</th>
               </tr>
             </thead>
@@ -93,11 +104,6 @@ const jsonLd = {
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div class="border-t border-border pt-6 flex flex-wrap gap-6 text-sm font-mono">
-        <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Grab a copy-paste recipe &rarr;</a>
-        <a href="/tools/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Compare verification tools &rarr;</a>
       </div>
     </div>
   </section>

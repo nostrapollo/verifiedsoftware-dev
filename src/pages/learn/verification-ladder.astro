@@ -2,15 +2,17 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_LADDER, LANGUAGE_DECISION_MATRIX } from '../../data/ladder';
-import { VERIFICATION_FAQS } from '../../data/glossary';
+
+const everyday = VERIFICATION_LADDER.filter((r) => r.tier === 'everyday');
+const advanced = VERIFICATION_LADDER.filter((r) => r.tier === 'advanced');
 
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'The 6-Rung Verification Ladder',
+    headline: 'How to choose the right level of software verification',
     description:
-      'Real bugs caught at every rung, honest tool caveats, and language picks for TypeScript, Python, Rust, Go, and C/C++.',
+      'Six verification rungs ordered by effort, starting with Zod, Pydantic, fast-check, Hypothesis, and fuzzing before moving to Quint, TLA+, Kani, and Lean 4.',
     url: 'https://verifiedsoftware.dev/learn/verification-ladder/',
     publisher: {
       '@type': 'Organization',
@@ -20,66 +22,93 @@ const jsonLd = [
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: VERIFICATION_FAQS.slice(0, 4).map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: item.answer },
-    })),
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://verifiedsoftware.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'Start Here', item: 'https://verifiedsoftware.dev/learn/verification-ladder/' },
+    ],
   },
 ];
 ---
 
 <BaseLayout
-  title="The 6-Rung Verification Ladder — Verified Software"
-  description="Real bugs caught at every rung from types and property testing to fuzzing, TLA+/Quint, Kani, Dafny, and Lean 4—including where each tool hurts."
+  title="Start Here: The 6-Rung Verification Ladder — Verified Software"
+  description="Six verification rungs ordered by setup effort, from Zod, Pydantic, and property tests up to Quint, TLA+, Kani, Dafny, and Lean 4."
   markdownUrl="/learn/verification-ladder.md"
   jsonLd={jsonLd}
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-[820px] mx-auto">
-      <FormatBar docId="SPEC VS-01 · VERIFICATION LADDER" markdownUrl="/learn/verification-ladder.md" />
+      <FormatBar docId="GUIDE 01 · START HERE" markdownUrl="/learn/verification-ladder.md" />
 
-      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">The 6-Rung Verification Ladder</h1>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">How to choose the right level of verification</h1>
       <p class="text-text-secondary text-lg leading-relaxed mb-12">
-        Most engineers hear "formal verification" and picture twenty years of Isabelle proofs on a microkernel. I don't blame them—that's what gets written about. Formal proof sits at Rung 6, though. You don't have to climb that high to catch the bugs coding agents introduce.
+        Start at the lowest rung that catches the bug class you care about. Most TypeScript, Python, and Go apps get the best return from Rungs 1 through 3.
       </p>
 
-      <div class="space-y-12 mb-16">
-        {VERIFICATION_LADDER.map((rung) => (
-          <article id={rung.id} class="border-t border-border pt-8 scroll-mt-24">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-accent font-semibold mb-4">Everyday apps and APIs (Rungs 1 to 3)</h2>
+      <div class="space-y-10 mb-16">
+        {everyday.map((rung) => (
+          <article id={rung.id} class="border-t border-border pt-7 scroll-mt-24">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
               <div class="flex flex-wrap items-baseline gap-3">
                 <span class="font-mono text-xs font-semibold text-accent tabular">RUNG 0{rung.rung}</span>
-                <h2 class="font-serif text-2xl md:text-3xl font-medium text-text-primary">{rung.name}</h2>
+                <h3 class="font-serif text-2xl md:text-3xl font-medium text-text-primary">{rung.name}</h3>
               </div>
               <span class="font-mono text-xs text-text-muted">{rung.cost}</span>
             </div>
 
-            <p class="text-[#3a3d42] text-base leading-relaxed mb-4">{rung.notes}</p>
-
-            {rung.caveat && (
-              <p class="bg-warn-bg border border-warn/25 border-l-2 border-l-warn rounded px-4 py-2.5 text-sm text-text-primary mb-4">
-                <strong class="font-mono text-[11px] uppercase tracking-wider text-warn mr-2">Rough edge:</strong>
-                {rung.caveat}
-              </p>
-            )}
-
+            <p class="text-[#3a3d42] text-base leading-relaxed mb-3">{rung.details}</p>
             <p class="text-sm text-text-secondary mb-4">
-              <strong class="text-text-primary">Real bug / receipt:</strong> {rung.realBug}
+              <strong class="text-text-primary">Trade-off:</strong> {rung.tradeoff}
             </p>
 
             <div class="flex flex-wrap items-center justify-between gap-4 bg-surface border border-border rounded px-4 py-3 font-mono text-[11px] text-text-secondary">
               <div class="space-y-0.5">
-                <div><span class="text-text-muted">TS:</span> {rung.toolsByLanguage.typescript} · <span class="text-text-muted">Py:</span> {rung.toolsByLanguage.python}</div>
-                <div><span class="text-text-muted">Rust:</span> {rung.toolsByLanguage.rust} · <span class="text-text-muted">Go:</span> {rung.toolsByLanguage.go} · <span class="text-text-muted">C/C++:</span> {rung.toolsByLanguage.cCpp}</div>
+                <div><span class="text-text-muted">TS:</span> {rung.toolsByLanguage.typescript} · <span class="text-text-muted">Python:</span> {rung.toolsByLanguage.python}</div>
+                <div><span class="text-text-muted">Go:</span> {rung.toolsByLanguage.go} · <span class="text-text-muted">Rust:</span> {rung.toolsByLanguage.rust}</div>
               </div>
               {rung.recipeSlug && (
                 <a
                   href={`/recipes/${rung.recipeSlug}/`}
                   class="bg-accent text-white px-3 py-1.5 rounded hover:bg-accent-dim transition-colors shrink-0"
                 >
-                  Open Recipe &rarr;
+                  Open recipe &rarr;
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h2 class="font-mono text-xs uppercase tracking-widest text-text-muted font-semibold mb-4 pt-6 border-t border-border">Going deeper: protocols, Rust/C, and formal proofs (Rungs 4 to 6)</h2>
+      <div class="space-y-10 mb-16">
+        {advanced.map((rung) => (
+          <article id={rung.id} class="border-t border-border pt-7 scroll-mt-24">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-baseline gap-3">
+                <span class="font-mono text-xs font-semibold text-accent tabular">RUNG 0{rung.rung}</span>
+                <h3 class="font-serif text-2xl md:text-3xl font-medium text-text-primary">{rung.name}</h3>
+              </div>
+              <span class="font-mono text-xs text-text-muted">{rung.cost}</span>
+            </div>
+
+            <p class="text-[#3a3d42] text-base leading-relaxed mb-3">{rung.details}</p>
+            <p class="text-sm text-text-secondary mb-4">
+              <strong class="text-text-primary">Trade-off:</strong> {rung.tradeoff}
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-surface border border-border rounded px-4 py-3 font-mono text-[11px] text-text-secondary">
+              <div class="space-y-0.5">
+                <div><span class="text-text-muted">TS:</span> {rung.toolsByLanguage.typescript} · <span class="text-text-muted">Python:</span> {rung.toolsByLanguage.python}</div>
+                <div><span class="text-text-muted">Go:</span> {rung.toolsByLanguage.go} · <span class="text-text-muted">Rust:</span> {rung.toolsByLanguage.rust} · <span class="text-text-muted">C/C++:</span> {rung.toolsByLanguage.cCpp}</div>
+              </div>
+              {rung.recipeSlug && (
+                <a
+                  href={`/recipes/${rung.recipeSlug}/`}
+                  class="bg-surface-alt border border-border text-text-primary px-3 py-1.5 rounded hover:border-accent hover:text-accent transition-colors shrink-0"
+                >
+                  Open recipe &rarr;
                 </a>
               )}
             </div>
@@ -89,9 +118,9 @@ const jsonLd = [
 
       <!-- Language Decision Matrix -->
       <div class="pt-8 border-t border-border">
-        <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Quick picks by language</h2>
+        <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Picks by language</h2>
         <p class="text-text-secondary text-sm mb-5">
-          Full install and verify commands live in the <a href="/tools/" class="text-accent underline underline-offset-2">Tool Matrix</a>.
+          Install and verify commands for each tool live in the <a href="/tools/" class="text-accent underline underline-offset-2">Tool Matrix</a>.
         </p>
         <div class="prose max-w-none">
           <table>

@@ -1,77 +1,57 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
-import { VERIFICATION_LADDER } from '../data/ladder';
-import { VERIFICATION_RECIPES } from '../data/recipes';
 import { SITE_ORIGIN } from '../data/pages-md';
 
 export const GET: APIRoute = async () => {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  const text = `# verifiedsoftware.dev
 
-  const lines: string[] = [
-    '# Verified Software (verifiedsoftware.dev)',
-    '',
-    '> Practical software verification handbook for engineers and AI coding agents. Covers the 6-rung Verification Ladder from static types and property-based testing to fuzzing, TLA+/Quint, Kani, Dafny, and Lean 4. Every guide, recipe, and post serves raw Markdown at its `.md` URL and via `Accept: text/markdown` content negotiation.',
-    '',
-    '## Quickstart for Coding Agents',
-    '',
-    '- Negotiate Markdown directly: `curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/property-testing-ai-code`',
-    `- Query tool catalog JSON: [tools.json](${SITE_ORIGIN}/tools.json)`,
-    `- Query runnable recipes JSON: [recipes.json](${SITE_ORIGIN}/recipes.json)`,
-    `- Query full site manifest: [site.json](${SITE_ORIGIN}/site.json)`,
-    `- Fetch full Markdown corpus: [llms-full.txt](${SITE_ORIGIN}/llms-full.txt)`,
-    '',
-    '## Core Guides',
-    '',
-    `- [Home](${SITE_ORIGIN}/) ([.md](${SITE_ORIGIN}/index.md)): Overview, 6-rung ladder, workflows, recipes, and FAQ`,
-    `- [The 6-Rung Verification Ladder](${SITE_ORIGIN}/learn/verification-ladder/) ([.md](${SITE_ORIGIN}/learn/verification-ladder.md)): Practical ladder + language-by-rung decision matrix (TS, Python, Rust, Go, C/C++)`,
-    `- [What is Verified Software?](${SITE_ORIGIN}/learn/what-is-verified-software/) ([.md](${SITE_ORIGIN}/learn/what-is-verified-software.md)): Primer, testing vs verification, and core glossary`,
-    `- [AI Coding + Verification Workflows](${SITE_ORIGIN}/workflows/) ([.md](${SITE_ORIGIN}/workflows.md)): Spec-first prompting, verifier-in-the-loop iteration, differential oracles, and anti-reward-hacking checklist`,
-    `- [Tool Matrix](${SITE_ORIGIN}/tools/) ([.md](${SITE_ORIGIN}/tools.md)): 17 verification tools with install/verify commands and AI-agent fit`,
-    `- [Case Studies](${SITE_ORIGIN}/case-studies/) ([.md](${SITE_ORIGIN}/case-studies.md)): FoundationDB/TigerBeetle, AWS Cedar, Firecracker/Kani, seL4, CompCert, SymCrypt, Veil`,
-    `- [Resources](${SITE_ORIGIN}/resources/) ([.md](${SITE_ORIGIN}/resources.md)): Curated docs, books, courses, papers, and communities`,
-    `- [About](${SITE_ORIGIN}/about/) ([.md](${SITE_ORIGIN}/about.md)): Editorial mission and machine-readable architecture`,
-    '',
-    '## Verification Ladder Summary',
-    '',
-    ...VERIFICATION_LADDER.map(
-      (r) => `- Rung ${r.rung} (${r.shortName}): ${r.guarantee}`
-    ),
-    '',
-    '## Runnable Verification Recipes',
-    '',
-    ...VERIFICATION_RECIPES.map(
-      (r) =>
-        `- [${r.shortTitle}](${SITE_ORIGIN}/recipes/${r.slug}/) ([.md](${SITE_ORIGIN}/recipes/${r.slug}.md)): ${r.summary} (${r.rungLabel}; ${r.languages.join(', ')}; verify: \`${r.verifyCommand}\`)`
-    ),
-    '',
-  ];
+> Practical software verification guides for web, API, and systems teams using AI coding tools. Use the explicit \`.md\` links below (WebFetch clients often omit \`Accept: text/markdown\`). Skip \`/llms-full.txt\` unless you need the entire handbook in one context window.
 
-  if (posts.length > 0) {
-    lines.push('## Blog', '');
-    for (const post of posts) {
-      lines.push(
-        `- [${post.data.title}](${SITE_ORIGIN}/blog/${post.id}/) ([.md](${SITE_ORIGIN}/blog/${post.id}.md)): ${post.data.description}`
-      );
-    }
-    lines.push('');
-  }
+## Agent Protocol (5 steps)
+1. Check this repo's primary language and find high-risk code: API/webhook boundaries, money or math logic, parsers, and retry flows.
+2. Fetch ONLY the \`.md\` recipe(s) matching the repo's language and bug class below.
+3. Write independent schemas, property/stateful tests, or a simple reference oracle in a dedicated test path first.
+4. Run the repo's single-language verify command. Fix root causes from counterexamples without editing the locked checks.
+5. Before finishing, scan modified files for \`@ts-ignore\`, \`type: ignore\`, skipped tests, \`catch_unwind\`, \`recover()\`, or \`sorry\`.
 
-  lines.push(
-    '## Machine-Readable Discovery & Feeds',
-    '',
-    `- [Full Corpus](${SITE_ORIGIN}/llms-full.txt): All core guides, tool matrix, workflows, recipes, and blog posts concatenated`,
-    `- [Site Manifest JSON](${SITE_ORIGIN}/site.json): Structured taxonomy of ladder, tools, recipes, workflows, case studies, FAQs, and posts`,
-    `- [Tools JSON](${SITE_ORIGIN}/tools.json): Structured verification tool catalog + language matrix`,
-    `- [Recipes JSON](${SITE_ORIGIN}/recipes.json): Structured verification recipes with agent prompt templates and anti-cheat checks`,
-    `- [Agent Card](${SITE_ORIGIN}/.well-known/agent-card.json): Capabilities and content signal policy`,
-    `- [RSS Feed](${SITE_ORIGIN}/rss.xml): Blog posts and recipes RSS 2.0`,
-    `- [Sitemap](${SITE_ORIGIN}/sitemap-index.xml): XML sitemap index`,
-    ''
-  );
+## Route by Language (fetch explicit .md)
+- **TypeScript / JavaScript:**
+  - Boundary schemas (Zod): ${SITE_ORIGIN}/recipes/schema-validation-boundaries.md
+  - Property testing (fast-check): ${SITE_ORIGIN}/recipes/property-testing-ai-code.md
+  - Stateful webhook retries (fc.commands): ${SITE_ORIGIN}/recipes/stateful-testing-webhooks.md
+- **Python:**
+  - Boundary schemas (Pydantic): ${SITE_ORIGIN}/recipes/schema-validation-boundaries.md
+  - Property testing (Hypothesis): ${SITE_ORIGIN}/recipes/property-testing-ai-code.md
+  - Stateful webhook retries (RuleBasedStateMachine): ${SITE_ORIGIN}/recipes/stateful-testing-webhooks.md
+- **Go:**
+  - Parser & input fuzzing (go test -fuzz): ${SITE_ORIGIN}/recipes/fuzzing-parsers-and-apis.md
+  - Distributed retry models (Quint / TLA+): ${SITE_ORIGIN}/recipes/tla-plus-state-machines.md
+- **Rust:**
+  - Parser & differential fuzzing (cargo-fuzz): ${SITE_ORIGIN}/recipes/fuzzing-parsers-and-apis.md
+  - Bounded proofs for arithmetic/unsafe (Kani): ${SITE_ORIGIN}/recipes/rust-kani-bounded-proofs.md
+- **Formal / Advanced (only when Rungs 1-3 are insufficient):**
+  - Distributed protocols (Quint / TLA+): ${SITE_ORIGIN}/recipes/tla-plus-state-machines.md
+  - Compiled verified core (Dafny): ${SITE_ORIGIN}/recipes/dafny-verified-algorithms.md
+  - Unbounded proofs (Lean 4 + lean-lsp-mcp): ${SITE_ORIGIN}/recipes/lean4-ai-proof-loop.md
 
-  return new Response(lines.join('\n'), {
+## Route by Bug Class
+- Bad JSON, missing fields, unhandled enum status -> Rung 1: ${SITE_ORIGIN}/recipes/schema-validation-boundaries.md
+- Rounding, pricing, sorting, serialization, refactors -> Rung 2: ${SITE_ORIGIN}/recipes/property-testing-ai-code.md
+- Duplicate webhook charges, retry ordering, stuck states -> Rung 2/4: ${SITE_ORIGIN}/recipes/stateful-testing-webhooks.md
+- Crashes or hangs on untrusted input bytes -> Rung 3: ${SITE_ORIGIN}/recipes/fuzzing-parsers-and-apis.md
+- Multi-service race conditions or sparse math boundaries -> Rung 4/5: ${SITE_ORIGIN}/learn/verification-ladder.md
+
+## Core Guides & Structured JSON
+- [Agent Workflows & Anti-Cheat Checks](${SITE_ORIGIN}/workflows.md)
+- [Verification Ladder (Rungs 1-6)](${SITE_ORIGIN}/learn/verification-ladder.md)
+- [What is Software Verification?](${SITE_ORIGIN}/learn/what-is-verified-software.md)
+- [Case Studies](${SITE_ORIGIN}/case-studies.md)
+- [Tool Catalog JSON](${SITE_ORIGIN}/tools.json)
+- [Full Recipes JSON (includes codeExamples & per-language verifyCommands)](${SITE_ORIGIN}/recipes.json)
+- [Site Manifest JSON](${SITE_ORIGIN}/site.json)
+- [Full Corpus (large, ~60KB)](${SITE_ORIGIN}/llms-full.txt)
+`;
+
+  return new Response(text, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 };

@@ -5,30 +5,29 @@ import FormatBar from '../components/FormatBar.astro';
 
 <BaseLayout
   title="About — verifiedsoftware.dev"
-  description="An independent handbook on practical software verification, with honest tool caveats and agent-readable endpoints."
+  description="Independent handbook on practical software verification for web and API teams using AI coding tools."
   markdownUrl="/about.md"
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-[720px] mx-auto">
-      <FormatBar docId="SPEC VS-08 · ABOUT" markdownUrl="/about.md" />
+      <FormatBar docId="ABOUT" markdownUrl="/about.md" />
 
       <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-8">About this site</h1>
 
       <div class="prose max-w-none">
         <p>
-          Most writing about formal verification jumps straight to microkernels and Lean 4. That's cool work, and it also convinces everyday engineers the field isn't for them.
+          Most writing on formal verification starts with microkernels and proof assistants. That work is impressive, though it convinces most web and API engineers the topic isn't relevant to them.
         </p>
         <p>
-          This site focuses on the practical middle: types, property tests, fuzzers, and 60-line state-machine specs that actually pay off when coding agents are cranking out half your pull requests. Kani, Dafny, and Lean 4 are here too—just framed around when they're worth the pain.
+          This site starts where everyday teams actually work: strict input schemas, property-based testing, stateful webhook tests, and fuzzing in TypeScript, Python, and Go. Advanced tools like Quint, TLA+, Kani, Dafny, and Lean 4 are documented as a separate layer for code that needs stronger guarantees.
         </p>
         <p>
-          Every page pulls from one typed data source. Humans get static HTML; coding agents get <a href="/llms.txt">/llms.txt</a>, <a href="/llms-full.txt">/llms-full.txt</a>, <a href="/site.json">/site.json</a>, <a href="/tools.json">/tools.json</a>, <a href="/recipes.json">/recipes.json</a>, raw <code>.md</code> mirrors, and <code>Accept: text/markdown</code> negotiation.
+          Every guide and recipe also ships a clean Markdown file and structured JSON endpoints (<a href="/llms.txt">/llms.txt</a>, <a href="/recipes.json">/recipes.json</a>, <a href="/tools.json">/tools.json</a>) so developers can point Claude Code, Cursor, or Codex directly at the docs.
         </p>
         <p>
-          No vendor sponsorships. If a tool has rough edges—TLA+'s syntax, nightly Rust for <code>cargo-fuzz</code>, Kani's unwind tuning—we say so.
+          This site has no vendor sponsorships and notes known tool trade-offs alongside recommendations.
         </p>
       </div>
-      <div class="mt-8 font-mono text-xs text-text-muted qed">Q.E.D.</div>
     </div>
   </section>
 </BaseLayout>

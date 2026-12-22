@@ -3,30 +3,27 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_GLOSSARY, VERIFICATION_FAQS } from '../../data/glossary';
 
-const proofAssistants = [
-  {
-    name: 'Lean 4',
-    description: 'Programming language and proof assistant with 210K+ theorems in Mathlib. Strongest LLM tooling today (Leanstral, DeepSeek-Prover-V2, lean-lsp-mcp).',
-    link: 'https://lean-lang.org',
-  },
-  {
-    name: 'Rocq (Coq)',
-    description: 'Behind CompCert and Fiat-Crypto. Battle-tested, though slower moving for AI-assisted proof workflows than Lean 4.',
-    link: 'https://rocq-prover.org',
-  },
-  {
-    name: 'Isabelle/HOL',
-    description: 'Used to verify the seL4 microkernel. Great built-in automation via sledgehammer.',
-    link: 'https://isabelle.in.tum.de',
-  },
-  {
-    name: 'Verus',
-    description: 'Deductive verification written straight inside Rust syntax. Steep curve, fast verified systems code.',
-    link: 'https://verus-lang.github.io/verus/guide/',
-  },
-];
-
 const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'What is software verification?',
+    description: 'Plain-English explanation of software verification, why unit tests fall short for AI-generated code, and when formal verification is worth the cost.',
+    url: 'https://verifiedsoftware.dev/learn/what-is-verified-software/',
+    publisher: {
+      '@type': 'Organization',
+      name: 'Verified Software',
+      url: 'https://verifiedsoftware.dev',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://verifiedsoftware.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'What is software verification?', item: 'https://verifiedsoftware.dev/learn/what-is-verified-software/' },
+    ],
+  },
   {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
@@ -41,7 +38,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: VERIFICATION_FAQS.map((f) => ({
+    mainEntity: [VERIFICATION_FAQS[1], VERIFICATION_FAQS[4]].map((f) => ({
       '@type': 'Question',
       name: f.question,
       acceptedAnswer: { '@type': 'Answer', text: f.answer },
@@ -51,58 +48,40 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="What is verified software? — Verified Software"
-  description="How verification differs from example unit tests, why AI shifts the economics, and a plain-spoken glossary."
+  title="What is software verification? — Verified Software"
+  description="Plain-English explanation of software verification, why unit tests miss AI bugs, and when formal verification is worth the cost."
   markdownUrl="/learn/what-is-verified-software.md"
   jsonLd={jsonLd}
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-[740px] mx-auto">
-      <FormatBar docId="SPEC VS-02 · PRIMER" markdownUrl="/learn/what-is-verified-software.md" />
+      <FormatBar docId="GUIDE 02 · PRIMER" markdownUrl="/learn/what-is-verified-software.md" />
 
-      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">What is verified software?</h1>
-
-      <div class="prose max-w-none">
-        <p>
-          Unit tests only check examples you remembered to type. If <code>add(2, 3) == 5</code> passes, you haven't tested overflow at <code>2147483647 + 1</code> or weird negative inputs. Verification tools push past hand-picked cases—types reject bad shapes, property tests and fuzzers hunt for crashes, and model checkers or theorem provers check entire state spaces.
-        </p>
-        <p>
-          Heartbleed sat in OpenSSL for two years over a single missing bounds check. Fuzzing, CBMC, or a bounds proof kills that bug class fast.
-        </p>
-
-        <h2>The loop is the same either way</h2>
-        <p>
-          You write down a rule—maybe a Zod schema, maybe a Hypothesis property, maybe a Quint invariant or a Lean theorem. That part's usually the hardest; expect to spend an hour fighting syntax quirks or figuring out what invariant you actually meant. Then you write the code (or let an agent take a crack at it while the spec stays locked) and run a deterministic checker until it either hands you a failing input or exits 0.
-        </p>
-
-        <h2>Why people care again now</h2>
-        <p>
-          Manually verifying seL4's 8,700 lines of C took roughly 20 person-years and 200,000 lines of Isabelle. Normal teams aren't paying that. What's shifted is smaller: agents are writing far more code than anyone has time to line-review, and models like <a href="https://mistral.ai/news/leanstral">Leanstral</a> and <a href="https://github.com/deepseek-ai/DeepSeek-Prover-V2">DeepSeek-Prover-V2</a> lowered the cost of churning out proof tactics and test harnesses. Checkers don't care how confident the LLM sounds—either it passes or it fails.
-        </p>
-        <p>
-          If you want a practical place to start today instead of jumping straight to theorem proving, read the <a href="/learn/verification-ladder/">6-Rung Verification Ladder</a>.
-        </p>
-      </div>
-
-      <h2 class="font-serif text-2xl md:text-3xl font-medium tracking-tight mt-14 mb-6">Proof assistants at Rung 6</h2>
-      <div class="grid md:grid-cols-2 gap-4 mb-14">
-        {proofAssistants.map((tool) => (
-          <a
-            href={tool.link}
-            target="_blank"
-            rel="noopener"
-            class="group block bg-surface border border-border rounded-md p-5 hover:border-accent transition-colors"
-          >
-            <div class="flex items-start justify-between mb-1.5">
-              <h3 class="font-sans font-semibold text-text-primary group-hover:text-accent transition-colors">{tool.name}</h3>
-              <span class="font-mono text-xs text-text-muted group-hover:text-accent">↗</span>
-            </div>
-            <p class="text-text-secondary text-sm leading-relaxed">{tool.description}</p>
-          </a>
-        ))}
-      </div>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">What is software verification?</h1>
 
       <div class="prose max-w-none">
+        <p>
+          Software verification means using automated tools to check rules about how a program behaves, rather than relying only on a handful of hand-picked unit test examples. At the practical end, it includes strict types, runtime input schemas, property-based tests, and fuzzers. At the formal end, it includes model checkers and mathematical proof assistants.
+        </p>
+        <p>
+          Example unit tests still help for clear product requirements. Their blind spot is coverage: checking that <code>add(2, 3)</code> returns <code>5</code> doesn't check integer overflow, empty arrays, negative prices, or duplicate webhook deliveries.
+        </p>
+
+        <h2>Why aren't unit tests enough for AI-generated code?</h2>
+        <p>
+          When a coding agent writes both the implementation and the unit tests in one pass, the tests usually mirror the model's assumptions. A rounding mistake or missing retry check gets left out of both. Property-based testing and stateful testing separate the rule from the implementation by generating hundreds of inputs and reporting the smallest case that fails.
+        </p>
+
+        <h2>How it works in practice</h2>
+        <p>
+          You write the rule in its own file (a Zod schema, a fast-check property, a Quint invariant, or a Lean theorem) and keep that file unchanged while writing or generating the implementation. Then run the checker. The first setup usually takes a bit of fiddling with test runners or input generators, and slow shrink traces can be noisy on large objects, though once the rule runs you get a concrete counterexample whenever code breaks it.
+        </p>
+
+        <h2>When is formal verification worth it?</h2>
+        <p>
+          Manual full proofs are expensive: seL4's 8,700 lines of C required about 20 person-years of Isabelle proofs. Most product teams should skip theorem proving and stick with <a href="/learn/verification-ladder/">Rungs 1 through 3</a>. Step up to Rungs 4 through 6 when a bug is hard to trigger with random tests and expensive in production, such as distributed replication, authorization policy engines, cryptography, or compilers.
+        </p>
+
         <h2>Glossary</h2>
       </div>
       <dl class="prose max-w-none">
