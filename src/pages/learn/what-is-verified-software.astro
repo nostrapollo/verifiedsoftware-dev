@@ -6,22 +6,22 @@ import { VERIFICATION_GLOSSARY, VERIFICATION_FAQS } from '../../data/glossary';
 const proofAssistants = [
   {
     name: 'Lean 4',
-    description: 'General-purpose language and proof assistant with 210K+ formalized theorems in Mathlib. AI models like Leanstral and DeepSeek-Prover-V2 target it directly.',
+    description: 'Programming language and proof assistant with 210K+ theorems in Mathlib. Strongest LLM tooling today (Leanstral, DeepSeek-Prover-V2, lean-lsp-mcp).',
     link: 'https://lean-lang.org',
   },
   {
     name: 'Rocq (Coq)',
-    description: 'Mature proof assistant used to verify the CompCert C compiler and Fiat-Crypto. Strong extraction to OCaml and Haskell.',
+    description: 'Behind CompCert and Fiat-Crypto. Battle-tested, though slower moving for AI-assisted proof workflows than Lean 4.',
     link: 'https://rocq-prover.org',
   },
   {
     name: 'Isabelle/HOL',
-    description: 'Used for the landmark seL4 microkernel verification. Strong automation via sledgehammer tactics.',
+    description: 'Used to verify the seL4 microkernel. Great built-in automation via sledgehammer.',
     link: 'https://isabelle.in.tum.de',
   },
   {
     name: 'Verus',
-    description: 'Deductive verifier integrated into Rust syntax for proving unbounded properties on high-performance systems code.',
+    description: 'Deductive verification written straight inside Rust syntax. Steep curve, fast verified systems code.',
     link: 'https://verus-lang.github.io/verus/guide/',
   },
 ];
@@ -51,8 +51,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="What is Verified Software? — A Practitioner's Guide"
-  description="Understand software verification across the full spectrum: testing, property-based testing, fuzzing, model checking, SMT, and formal proofs."
+  title="What is verified software? — Verified Software"
+  description="How verification differs from example unit tests, why AI shifts the economics, and a plain-spoken glossary."
   markdownUrl="/learn/what-is-verified-software.md"
   jsonLd={jsonLd}
 >
@@ -61,37 +61,26 @@ const jsonLd = [
       <FormatBar docId="SPEC VS-02 · PRIMER" markdownUrl="/learn/what-is-verified-software.md" />
 
       <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">What is verified software?</h1>
-      <p class="text-text-secondary text-lg leading-relaxed mb-10">
-        Software checked by deterministic tools that rule out whole classes of bugs. Mathematical proof sits at the top of the ladder, while everyday teams start with types, property tests, fuzzers, and model checkers.
-      </p>
 
       <div class="prose max-w-none">
-        <h2>Testing vs. verification</h2>
         <p>
-          Example-based testing checks specific inputs you thought to write down. A test asserting <code>add(2, 3) == 5</code> passes without checking <code>add(2147483647, 1)</code> or millions of other corner cases. Testing shows bugs exist; stronger verification methods narrow or eliminate entire classes of bugs.
+          Unit tests only check examples you remembered to type. If <code>add(2, 3) == 5</code> passes, you haven't tested overflow at <code>2147483647 + 1</code> or weird negative inputs. Verification tools push past hand-picked cases—types reject bad shapes, property tests and fuzzers hunt for crashes, and model checkers or theorem provers check entire state spaces.
         </p>
         <p>
-          Consider Heartbleed, the OpenSSL bug that exposed memory across the internet for two years. A missing bounds check let reads walk past a buffer. Standard unit tests missed it. Fuzzing, bounded model checking, or formal bounds proofs catch that bug class immediately.
-        </p>
-
-        <h2>How verification works in 3 steps</h2>
-        <ol>
-          <li><strong>Specification:</strong> Describe what the software must do. Depending on the rung, that contract is a Zod schema, a Hypothesis round-trip property, a Quint safety invariant, or a Lean 4 theorem.</li>
-          <li><strong>Implementation:</strong> Write the production code in your normal language (or a verification-aware language like Dafny or Lean 4).</li>
-          <li><strong>Check:</strong> Run a deterministic checker (compiler, fuzzer, TLC, Kani, Z3, or Lean kernel) that either emits a concrete counterexample or accepts the check.</li>
-        </ol>
-
-        <h2>Start practical before going formal</h2>
-        <p>
-          Treating verification as Lean 4 or nothing scares off teams who need relief today. See the <a href="/learn/verification-ladder/">6-Rung Verification Ladder</a> for the full progression from strict types (Rung 1) through interactive theorem proving (Rung 6).
+          Heartbleed sat in OpenSSL for two years over a single missing bounds check. Fuzzing, CBMC, or a bounds proof kills that bug class fast.
         </p>
 
-        <h2>Why AI changes the economics</h2>
+        <h2>The loop is the same either way</h2>
         <p>
-          Verifying the seL4 microkernel (8,700 lines of C) took 20 person-years and 200,000 lines of Isabelle proof code. Most companies could never pay that ratio.
+          You write down a rule—maybe a Zod schema, maybe a Hypothesis property, maybe a Quint invariant or a Lean theorem. That part's usually the hardest; expect to spend an hour fighting syntax quirks or figuring out what invariant you actually meant. Then you write the code (or let an agent take a crack at it while the spec stays locked) and run a deterministic checker until it either hands you a failing input or exits 0.
+        </p>
+
+        <h2>Why people care again now</h2>
+        <p>
+          Manually verifying seL4's 8,700 lines of C took roughly 20 person-years and 200,000 lines of Isabelle. Normal teams aren't paying that. What's shifted is smaller: agents are writing far more code than anyone has time to line-review, and models like <a href="https://mistral.ai/news/leanstral">Leanstral</a> and <a href="https://github.com/deepseek-ai/DeepSeek-Prover-V2">DeepSeek-Prover-V2</a> lowered the cost of churning out proof tactics and test harnesses. Checkers don't care how confident the LLM sounds—either it passes or it fails.
         </p>
         <p>
-          AI shifts both sides of the bill. Agents generate code faster than humans can inspect diffs, pushing up the value of automated checks. At the same time, coding and proof agents (<a href="https://mistral.ai/news/leanstral">Leanstral</a>, <a href="https://github.com/deepseek-ai/DeepSeek-Prover-V2">DeepSeek-Prover-V2</a>) drive down the cost of writing property tests, state models, and machine-checked proofs. Checkers ignore persuasion: either the property holds or it fails with a counterexample.
+          If you want a practical place to start today instead of jumping straight to theorem proving, read the <a href="/learn/verification-ladder/">6-Rung Verification Ladder</a>.
         </p>
       </div>
 
@@ -114,7 +103,7 @@ const jsonLd = [
       </div>
 
       <div class="prose max-w-none">
-        <h2>Core glossary</h2>
+        <h2>Glossary</h2>
       </div>
       <dl class="prose max-w-none">
         {VERIFICATION_GLOSSARY.map((entry) => (
@@ -124,16 +113,6 @@ const jsonLd = [
           </>
         ))}
       </dl>
-
-      <div class="mt-14 pt-6 border-t border-border">
-        <h2 class="font-serif text-2xl font-medium mb-4 qed">Keep going</h2>
-        <div class="flex flex-wrap gap-5 text-sm font-mono">
-          <a href="/learn/verification-ladder/" class="text-accent hover:text-accent-dim underline underline-offset-4">6-Rung Ladder &rarr;</a>
-          <a href="/workflows/" class="text-accent hover:text-accent-dim underline underline-offset-4">AI Workflows &rarr;</a>
-          <a href="/case-studies/" class="text-accent hover:text-accent-dim underline underline-offset-4">Case Studies &rarr;</a>
-          <a href="/recipes/" class="text-accent hover:text-accent-dim underline underline-offset-4">Recipes &rarr;</a>
-        </div>
-      </div>
     </div>
   </section>
 </BaseLayout>

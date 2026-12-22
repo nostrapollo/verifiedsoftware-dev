@@ -26,15 +26,15 @@ export interface VerificationRecipe {
 export const VERIFICATION_RECIPES: VerificationRecipe[] = [
   {
     slug: 'property-testing-ai-code',
-    title: 'Stop AI Test Overfitting with Property-Based Testing',
+    title: 'Property-based testing for AI-written code',
     shortTitle: 'Property-Based Testing',
-    summary: 'Replace brittle example tests with generated invariants using Hypothesis (Python) or fast-check (TypeScript).',
+    summary: "State invariants in Hypothesis (Python) or fast-check (TypeScript) so generated inputs catch edge cases the agent's unit tests skipped.",
     rung: 2,
     rungLabel: 'Rung 2 · Property Testing',
     languages: ['Python', 'TypeScript'],
-    timeToFirstCheck: '15 minutes',
+    timeToFirstCheck: '15 min',
     prerequisites: [
-      'A pure function, parser, serializer, formatter, or pricing calculation to check',
+      'A pure function, parser, serializer, formatter, or pricing calculation',
       'pytest (Python) or Vitest/Jest (TypeScript)',
     ],
     installCommands: [
@@ -42,10 +42,10 @@ export const VERIFICATION_RECIPES: VerificationRecipe[] = [
       'npm install -D fast-check',
     ],
     verifyCommand: 'pytest --hypothesis-show-statistics && npx vitest run',
-    whenToUse: 'Use whenever an AI agent wrote both the implementation and the example unit tests, or whenever edge cases (empty inputs, Unicode, negative numbers, large totals) cause production regressions.',
+    whenToUse: "Use this first whenever an agent writes both the code and the tests. It's the same approach that caught numerical bugs in NumPy and round-trip failures like `js-yaml` PR #398. Don't bother on thin SDK glue code.",
     codeExamples: [
       {
-        label: 'Python (Hypothesis): round-trip, invariant, and differential oracle',
+        label: 'Python (Hypothesis): round-trip, invariant, and slow oracle',
         language: 'python',
         code: `from decimal import Decimal
 from hypothesis import given, settings, strategies as st
@@ -54,10 +54,9 @@ from hypothesis import given, settings, strategies as st
 @given(st.lists(st.text(), max_size=30))
 @settings(max_examples=500)
 def test_csv_round_trip(row):
-    encoded = encode_csv_row(row)
-    assert decode_csv_row(encoded) == row
+    assert decode_csv_row(encode_csv_row(row)) == row
 
-# 2. Invariant: splitting cents always preserves the total
+# 2. Conservation invariant: splitting cents can't lose a penny
 @given(
     total_cents=st.integers(min_value=0, max_value=10_000_000),
     ways=st.integers(min_value=1, max_value=100),
@@ -68,7 +67,7 @@ def test_split_preserves_total(total_cents, ways):
     assert sum(shares) == total_cents
     assert max(shares) - min(shares) <= 1
 
-# 3. Differential oracle: fast implementation matches naive reference
+# 3. Differential oracle: fast implementation matches naive Decimal math
 def naive_discount(prices_cents, pct):
     return sum((Decimal(p) * (100 - pct) / 100) for p in prices_cents)
 
@@ -80,7 +79,7 @@ def test_fast_discount_matches_oracle(prices, pct):
     assert fast_discount(prices, pct) == int(naive_discount(prices, pct))`,
       },
       {
-        label: 'TypeScript (fast-check): idempotence and normalization invariants',
+        label: 'TypeScript (fast-check): idempotence and query round-trip',
         language: 'typescript',
         code: `import fc from 'fast-check';
 import { describe, it, expect } from 'vitest';
@@ -91,8 +90,7 @@ describe('url helpers', () => {
     fc.assert(
       fc.property(fc.string(), (input) => {
         const once = normalizeSlug(input);
-        const twice = normalizeSlug(once);
-        expect(twice).toBe(once);
+        expect(normalizeSlug(once)).toBe(once);
       }),
       { numRuns: 1000 }
     );
@@ -112,39 +110,39 @@ describe('url helpers', () => {
 });`,
       },
     ],
-    agentPromptTemplate: `Do NOT edit tests/properties/. Write or fix the implementation in src/ so that \`pytest --hypothesis-show-statistics\` passes with zero failures. When a property fails, read the shrunk falsifying example, fix the root cause (not a special-case branch for that single input), and re-run the suite.`,
+    agentPromptTemplate: `Don't edit tests/properties/. Fix src/ so \`pytest --hypothesis-show-statistics\` exits 0. When a property fails, read the shrunk falsifying example, fix the root cause instead of special-casing that input, and re-run.`,
     antiCheatChecks: [
-      'Lock the property test file and verify it stayed unchanged with `git diff --exit-code tests/properties/`.',
-      'Check `--hypothesis-show-statistics` to confirm inputs were not filtered away by overly tight `assume()` calls.',
-      'Confirm boundary cases are explicitly included: empty strings, zero, negative values, max integers, and non-ASCII text.',
+      'Check `git diff --exit-code tests/properties/` so the agent didn\'t loosen the rule.',
+      'Glance at `--hypothesis-show-statistics`: heavy `assume()` filtering hides edge cases.',
+      'Make sure empty strings, zero, negatives, and non-ASCII text actually show up in the strategy.',
     ],
     nextSteps: [
-      'If the function parses untrusted bytes or regexes from the internet, move up to coverage-guided fuzzing.',
-      'Commit shrunk counterexamples discovered by Hypothesis/fast-check into your unit test suite.',
+      'Pin any shrunk counterexample as a permanent unit test.',
+      "If the code parses untrusted bytes or regexes from the public internet, add fuzzing next.",
     ],
   },
   {
     slug: 'fuzzing-parsers-and-apis',
-    title: 'Fuzz-Test Parsers, Decoders, and Input Boundaries',
+    title: 'Fuzz-test parsers and untrusted inputs',
     shortTitle: 'Fuzzing Parsers',
-    summary: 'Wire coverage-guided and differential fuzzing in Rust (cargo-fuzz) or Go (go test -fuzz) to catch crashes and hangs.',
+    summary: "Run coverage-guided or differential fuzzing in Go (`go test -fuzz`) or Rust (`cargo-fuzz`) to catch panics, hangs, and silent parser drift.",
     rung: 3,
     rungLabel: 'Rung 3 · Fuzzing',
     languages: ['Rust', 'Go'],
-    timeToFirstCheck: '20 minutes',
+    timeToFirstCheck: '20 min',
     prerequisites: [
-      'An input parser, decoder, template engine, URL/header handler, or compression routine',
-      'Go 1.18+ or Rust nightly toolchain (for cargo-fuzz)',
+      'A parser, decoder, template handler, or compression function touching external input',
+      'Go 1.18+ (built in) or nightly Rust (for cargo-fuzz)',
     ],
     installCommands: [
       'cargo install cargo-fuzz',
-      '# Go fuzzing ships inside the standard Go toolchain',
+      '# Go fuzzing ships inside stdlib — nothing to install',
     ],
     verifyCommand: 'go test -fuzz=FuzzParseFrame -fuzztime=30s ./pkg/proto',
-    whenToUse: 'Run this on every boundary that parses external bytes, strings, JSON, Markdown, SQL, or binary frames, especially after an AI agent rewrites or optimizes parsing code.',
+    whenToUse: "Any time code parses untrusted bytes—especially after an agent rewrites a parser for speed. Go's built-in fuzzer takes ten minutes to wire up. Rust's `cargo-fuzz` adds ASan for `unsafe` blocks, though needing nightly is a mild annoyance.",
     codeExamples: [
       {
-        label: 'Go (go test -fuzz): crash freedom + round-trip check',
+        label: 'Go (go test -fuzz): crash freedom + canonical round-trip',
         language: 'go',
         code: `package proto
 
@@ -162,11 +160,10 @@ func FuzzParseFrame(f *testing.F) {
 		if err != nil {
 			return
 		}
-		// Any input accepted by ParseFrame must re-encode cleanly
 		encoded := frame.Encode()
 		reparsed, err := ParseFrame(encoded)
 		if err != nil {
-			t.Fatalf("round-trip parse failed for %x: %v", data, err)
+			t.Fatalf("round-trip failed for %x: %v", data, err)
 		}
 		if !bytes.Equal(encoded, reparsed.Encode()) {
 			t.Fatalf("encoding not canonical for %x", data)
@@ -192,39 +189,39 @@ fuzz_target!(|data: &[u8]| {
 });`,
       },
     ],
-    agentPromptTemplate: `Run the fuzz target for 60 seconds. If it saves a crash corpus file, minimize it, explain the exact invariant violation, fix the parser without suppressing panics with catch_unwind or recover(), add the crashing input to the permanent seed corpus, and re-run.`,
+    agentPromptTemplate: `Run the fuzz target for 60s. If it saves a crash input, minimize it, explain the invariant violation, fix the parser without adding recover() or catch_unwind(), commit the crashing input to the seed corpus, and re-run.`,
     antiCheatChecks: [
-      'Reject any diff that wraps parsing in `recover()` (Go) or `std::panic::catch_unwind` (Rust) to hide crashes.',
-      'Check execution rate and corpus coverage: a target that returns early on line 2 tests nothing.',
-      'Add timeouts or size guards for parsers prone to quadratic backtracking or memory blowups.',
+      'Reject diffs that wrap parsing in `recover()` (Go) or `std::panic::catch_unwind` (Rust) just to make panics disappear.',
+      "Check exec/s and coverage: a target that bails out on line 2 reports green forever.",
+      'Add input-size caps if your parser can backtrack quadratically.',
     ],
     nextSteps: [
-      'Run a short 30 to 60 second fuzz budget on pull requests and a longer nightly job saving interesting corpus entries.',
-      'In Rust, pair fuzzing with Kani for arithmetic and bounds safety proofs.',
+      'Keep a 30–60s fuzz budget on PRs and save interesting corpus files from longer nightly runs.',
+      'In Rust, follow up narrow arithmetic bugs with Kani.',
     ],
   },
   {
     slug: 'rust-kani-bounded-proofs',
-    title: 'Prove Rust Functions Panic-Free with Kani',
+    title: 'Prove small Rust hotspots panic-free with Kani',
     shortTitle: 'Rust Kani Proofs',
-    summary: 'Symbolically verify Rust code against panics, integer overflow, and out-of-bounds indexing using Kani.',
+    summary: 'Symbolically check Rust math, indexing, and `unsafe` helpers for panics, overflows, and boundary bugs fuzzers miss.',
     rung: 5,
     rungLabel: 'Rung 5 · SMT & Bounded Proofs',
     languages: ['Rust'],
-    timeToFirstCheck: '30 minutes',
+    timeToFirstCheck: '30 min',
     prerequisites: [
-      'A Rust crate with self-contained core logic (math, framing, indexing, state transitions, or unsafe helpers)',
-      'Linux or macOS host capable of installing kani-verifier',
+      'A small, self-contained Rust module (encoding math, fee calc, slicing, `unsafe` helper)',
+      'Linux or macOS host for `kani-verifier`',
     ],
     installCommands: [
       'cargo install --locked kani-verifier',
       'cargo kani setup',
     ],
-    verifyCommand: 'cargo kani',
-    whenToUse: 'Use on Rust functions where a panic, integer wrap, slice bounds bug, or unsafe invariant failure carries security or financial impact.',
+    verifyCommand: 'cargo kani --concrete-playback=inplace',
+    whenToUse: "Use this where fuzzing hits a wall—narrow arithmetic conditions, bit framing, and `unsafe` pointer math. In AWS's `s2n-quic`, Kani found a `try_fit` boundary bug in 20 seconds after libFuzzer missed it across 16M+ runs. Skip it for heavy I/O or unbounded graph code; `--unwind` tuning gets miserable fast.",
     codeExamples: [
       {
-        label: 'src/fee.rs: Kani proof harness with vacuity cover check',
+        label: 'src/fee.rs: proof harness with kani::cover! vacuity check',
         language: 'rust',
         code: `pub fn calc_fee_bps(amount: u64, bps: u16) -> Option<u64> {
     if bps > 10_000 {
@@ -246,25 +243,17 @@ mod verification {
         kani::assume(bps <= 10_000);
 
         let fee = calc_fee_bps(amount, bps);
-        // Ensure valid path is actually reachable (prevents vacuous assume)
+        // Fails if assume() accidentally ruled out every valid input
         kani::cover!(fee.is_some());
 
         if let Some(f) = fee {
             assert!(f <= amount);
         }
     }
-
-    #[kani::proof]
-    fn verify_invalid_bps_rejected() {
-        let amount: u64 = kani::any();
-        let bps: u16 = kani::any();
-        kani::assume(bps > 10_000);
-        assert!(calc_fee_bps(amount, bps).is_none());
-    }
 }`,
       },
       {
-        label: 'GitHub Actions CI step',
+        label: 'GitHub Actions step',
         language: 'yaml',
         code: `- name: Run Kani proofs
   uses: model-checking/kani-github-action@v1
@@ -272,42 +261,42 @@ mod verification {
     args: --default-unwind 16`,
       },
     ],
-    agentPromptTemplate: `Keep all #[kani::proof] harnesses intact unless a harness bug is explicitly approved. Run \`cargo kani\`. If a check fails, inspect the concrete counterexample values, fix the production function in src/, and re-run until all assertions pass AND every kani::cover! condition reports SATISFIED.`,
+    agentPromptTemplate: `Leave the #[kani::proof] harnesses alone unless I approve a change. Run \`cargo kani --concrete-playback=inplace\`. Fix src/ until every assertion passes and every kani::cover! reports SATISFIED.`,
     antiCheatChecks: [
-      'Always include at least one `kani::cover!(...)` per harness to prove `kani::assume(...)` did not rule out every valid input.',
-      'Check `--unwind` values in CI: setting unwind to 1 skips loops instead of verifying them.',
-      'Verify no `#[kani::assume]` was added inside production code paths.',
+      "Always include `kani::cover!(...)` so a bad `kani::assume(...)` can't make the proof vacuous.",
+      'Check `--unwind` values in PR diffs—setting unwind to 1 skips loops instead of checking them.',
+      "Watch for `kani::assume` leaking into non-test production code.",
     ],
     nextSteps: [
-      'For unbounded proofs on critical Rust modules with minimal proof-time limits, evaluate Verus or Aeneas.',
-      'Run Kani on every PR touching verified modules.',
+      'Commit generated concrete-playback unit tests so regular `cargo test` catches regressions.',
+      'Only move up to Verus if you genuinely need unbounded proofs.',
     ],
   },
   {
     slug: 'tla-plus-state-machines',
-    title: 'Model-Check Retries, Locks, and Distributed Workflows in TLA+ / Quint',
+    title: 'Model-check retries and state machines in Quint / TLA+',
     shortTitle: 'TLA+ / Quint Models',
-    summary: 'Catch race conditions, double charges, and stuck states at design time before shipping distributed code.',
+    summary: 'Catch double charges, lost updates, and stuck jobs at design time—before writing the service.',
     rung: 4,
     rungLabel: 'Rung 4 · Model Checking',
     languages: ['Language-agnostic'],
-    timeToFirstCheck: '1 hour',
+    timeToFirstCheck: '1 hr',
     prerequisites: [
-      'A stateful workflow with retries, webhooks, queues, workers, or concurrent requests',
-      'Node.js (for Quint) or Java 17+ (for TLA+ TLC)',
+      'A workflow with retries, webhooks, locks, queues, or partial crashes',
+      'Node.js (Quint) or Java 17+ (TLA+ TLC)',
     ],
     installCommands: [
       'npm install -g @informalsystems/quint',
-      '# Or download tla2tools.jar for classic TLA+',
+      '# Or grab tla2tools.jar if you want classic TLA+',
     ],
     verifyCommand: 'quint verify idempotency.qnt --invariant=noDoubleCharge',
-    whenToUse: 'Run before implementing payment flows, distributed locks, async job queues, cache invalidation, or database migrations that can fail halfway and retry.',
+    whenToUse: "Write a 50-line model before implementing payment retries, distributed locks, or multi-step migrations. TLA+'s syntax looks like 1998 and Java flags can be annoying, which is why Quint is easier for quick specs and coding agents.",
     codeExamples: [
       {
-        label: 'Quint: modeling webhook retries and idempotency keys',
+        label: 'Quint: webhook retries & idempotency keys',
         language: 'quint',
         code: `module idempotency {
-  type Status = Idle | Charging | Charged
+  type Status = Idle | Charged
   var status: Status
   var charges: int
   var keyRecorded: bool
@@ -318,7 +307,6 @@ mod verification {
     keyRecorded' = false,
   }
 
-  // Worker reserves idempotency key and charges atomically
   action startAndCharge = all {
     status == Idle,
     not(keyRecorded),
@@ -327,7 +315,6 @@ mod verification {
     charges' = charges + 1,
   }
 
-  // Duplicate webhook or retry arrives after success
   action duplicateRetry = all {
     keyRecorded,
     status' = status,
@@ -337,7 +324,6 @@ mod verification {
 
   action step = any { startAndCharge, duplicateRetry }
 
-  // Safety invariant: customer is never charged more than once
   val noDoubleCharge = charges <= 1
 }`,
       },
@@ -347,38 +333,38 @@ mod verification {
         code: `java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC Idempotency.tla -config Idempotency.cfg`,
       },
     ],
-    agentPromptTemplate: `Model the proposed retry/crash workflow in Quint or TLA+ with explicit non-atomic crash steps between database write, external API call, and response delivery. Run the model checker. If an invariant fails, print the shortest counterexample trace, propose the minimal state transition fix, and re-verify.`,
+    agentPromptTemplate: `Model the retry/crash flow in Quint with separate non-atomic steps for DB write, external API call, and response delivery. Run \`quint verify\`. If an invariant breaks, print the shortest trace and propose the smallest state-transition fix.`,
     antiCheatChecks: [
-      'Check whether the agent collapsed two separate network calls (e.g., Stripe charge + DB write) into one atomic action.',
-      'Ensure crash and duplicate-message actions are actually enabled in `step`.',
-      'Inspect `maxSteps` and set sizes: too-small bounds hide 3-node or 2-retry failure traces.',
+      'Check if the agent collapsed two network calls (like charge + DB write) into one atomic step—that hides the exact bug you came to catch.',
+      'Confirm crash and duplicate-delivery actions are actually enabled in `step`.',
+      'Watch step bounds and replica counts: too-small bounds miss 3-step races.',
     ],
     nextSteps: [
-      'Translate the verified state transitions directly into TypeScript/Go/Rust enums and database unique constraints.',
-      'Keep the spec file next to the service docs so future architecture changes re-run the check.',
+      'Mirror the verified states directly as enums and unique DB constraints in your service.',
+      'Keep the `.qnt` or `.tla` file next to the service README so architecture edits re-run it.',
     ],
   },
   {
     slug: 'dafny-verified-algorithms',
-    title: 'Write Verified Core Algorithms in Dafny and Compile to Production',
+    title: 'Compile a small verified kernel from Dafny',
     shortTitle: 'Dafny Verified Core',
-    summary: 'Implement small, high-stakes algorithms with pre/postconditions and compile verified code straight to Python, Go, C#, or JS.',
+    summary: 'Verify one gnarly algorithm with Z3 inside Dafny and compile it out to Python, Go, JS, or C#.',
     rung: 5,
     rungLabel: 'Rung 5 · SMT & Bounded Proofs',
     languages: ['Dafny', 'Python', 'Go', 'TypeScript'],
-    timeToFirstCheck: '45 minutes',
+    timeToFirstCheck: '45 min',
     prerequisites: [
-      'A standalone algorithmic kernel (billing allocation, access rule evaluation, binary search, scheduling, or ledger balancing)',
-      '.NET SDK (to install Dafny CLI)',
+      'One standalone algorithm (ledger math, allocation, scheduling, access rules)',
+      '.NET SDK (for the Dafny CLI)',
     ],
     installCommands: [
       'dotnet tool install --global dafny',
     ],
     verifyCommand: 'dafny verify ledger.dfy && dafny build --target:py ledger.dfy',
-    whenToUse: 'Use when your app runs in Python, Go, JS, or C# and you want SMT-checked functional correctness for one small, critical module without rewriting the whole service.',
+    whenToUse: "Good middle ground when your service runs in Python, Go, or JS and you want Z3-checked correctness on one critical 50-line module without learning Lean 4. Skip it for anything glued tightly to web frameworks—the generated wrapper types add friction.",
     codeExamples: [
       {
-        label: 'ledger.dfy: proven balance-conserving transfer',
+        label: 'ledger.dfy: balance-conserving transfer',
         language: 'dafny',
         code: `method Transfer(fromBal: nat, toBal: nat, amount: nat)
   returns (newFrom: nat, newTo: nat, ok: bool)
@@ -394,53 +380,51 @@ mod verification {
 }`,
       },
       {
-        label: 'Compile verified module to target languages',
+        label: 'Compile to your app language',
         language: 'bash',
         code: `dafny verify ledger.dfy
 dafny build --target:py ledger.dfy   # or --target:go, --target:js, --target:cs`,
       },
     ],
-    agentPromptTemplate: `Keep all \`requires\` and \`ensures\` clauses unchanged. Write the method body and loop invariants in ledger.dfy until \`dafny verify ledger.dfy\` succeeds with 0 errors and zero \`assume\` statements. Then run \`dafny build\` for the target language.`,
+    agentPromptTemplate: `Keep all \`requires\` and \`ensures\` clauses untouched. Fill in the method body and loop invariants until \`dafny verify ledger.dfy\` exits 0 with zero \`assume\` statements.`,
     antiCheatChecks: [
-      'Grep for `assume`, `{:verify false}`, and `expect` inside `.dfy` files before merging.',
-      'Confirm `requires` preconditions match what your production callers actually guarantee.',
-      'Keep the generated target file marked read-only in CI (regenerate from `.dfy`).',
+      'Grep `.dfy` diffs for `assume`, `{:verify false}`, and `expect`.',
+      "Check `requires` clauses—make sure production callers actually enforce them.",
+      'Never hand-edit the generated `.py`/`.go`/`.js` output; regenerate it from `.dfy`.',
     ],
     nextSteps: [
-      'Wrap the compiled Dafny module behind a narrow typed interface in your main service.',
-      'Pair with property tests at the wrapper boundary to check runtime serialization.',
+      'Hide the compiled Dafny module behind a narrow typed wrapper in your main service.',
     ],
   },
   {
     slug: 'lean4-ai-proof-loop',
-    title: 'Close the AI Proof Loop with Lean 4 and lean-lsp-mcp',
+    title: 'Wire Lean 4 + lean-lsp-mcp into an agent loop',
     shortTitle: 'Lean 4 + AI Proof Loop',
-    summary: 'Separate human-audited specifications from AI-generated proof tactics and reject incomplete proofs with kernel checks.',
+    summary: 'Keep theorem statements human-audited, let an agent grind out the tactics, and reject `sorry` via `#print axioms`.',
     rung: 6,
     rungLabel: 'Rung 6 · Formal Proofs',
     languages: ['Lean 4'],
-    timeToFirstCheck: '1 hour',
+    timeToFirstCheck: '1 hr',
     prerequisites: [
-      'A specification worth proving for all possible inputs (protocol, policy engine, compiler pass, crypto helper)',
-      'elan (Lean toolchain manager) and an MCP-capable coding agent',
+      'Something actually worth an unbounded proof (policy engine, crypto helper, compiler pass)',
+      'elan + an MCP-capable coding agent',
     ],
     installCommands: [
       'curl https://elan.lean-lang.org/elan-init.sh -sSf | sh',
       'lake new verified-core && cd verified-core',
-      '# Connect lean-lsp-mcp to your coding agent MCP config',
+      '# Wire lean-lsp-mcp into your agent MCP config',
     ],
     verifyCommand: 'lake build && lake env lean CheckAxioms.lean',
-    whenToUse: 'Use when bounded checking is not enough and you need an unbounded mathematical proof checked by Lean 4\'s minimal kernel.',
+    whenToUse: "When Rungs 1–5 leave unacceptable risk. AI proof models like Leanstral and DeepSeek-Prover-V2 make tactic search much cheaper, and Lean's kernel doesn't care if the model lied—invalid steps simply fail to compile.",
     codeExamples: [
       {
-        label: 'Spec.lean: human-owned theorem statement (keep separate from proofs)',
+        label: 'Spec.lean: audit the signature, delegate the proof',
         language: 'lean',
         code: `def clamp (lo hi x : Int) : Int :=
   if x < lo then lo
   else if x > hi then hi
   else x
 
--- Human audits this statement; AI agent fills in the proof body
 theorem clamp_in_bounds (lo hi x : Int) (h : lo <= hi) :
     lo <= clamp lo hi x ∧ clamp lo hi x <= hi := by
   unfold clamp
@@ -451,23 +435,21 @@ theorem clamp_in_bounds (lo hi x : Int) (h : lo <= hi) :
     · constructor <;> omega`,
       },
       {
-        label: 'CheckAxioms.lean: block sorry and custom axioms in CI',
+        label: 'CheckAxioms.lean: block sorryAx in CI',
         language: 'lean',
         code: `import VerifiedCore.Spec
 
--- Fails CI review if sorryAx or unexpected axioms appear
 #print axioms clamp_in_bounds`,
       },
     ],
-    agentPromptTemplate: `Do NOT modify any \`def\` specification or \`theorem\` signature in Spec.lean. Use the Lean LSP / \`lake build\` loop to replace every unfinished proof without using \`sorry\`, \`admit\`, or custom \`axiom\` declarations. When done, run \`#print axioms\` on every target theorem and report the exact output.`,
+    agentPromptTemplate: `Don't edit any \`def\` or \`theorem\` signature in Spec.lean. Use lean-lsp-mcp / \`lake build\` to finish every proof without \`sorry\`, \`admit\`, or custom \`axiom\` declarations. Run \`#print axioms\` and paste the output.`,
     antiCheatChecks: [
-      'Run `rg -n "\\b(sorry|admit|axiom)\\b" .` across the Lean project and fail CI on any hit.',
-      'Check `#print axioms` output: reject `sorryAx`, `Lean.ofReduceBool`, or anything unexpected.',
-      'Split `Spec.lean` (human-reviewed) and `Proofs.lean` (agent-written) so diffs stay readable.',
+      'Fail CI on `rg -n "\\b(sorry|admit|axiom)\\b" .`.',
+      'Inspect `#print axioms`: reject `sorryAx` or unexpected axioms like `Lean.ofReduceBool`.',
+      'Put `Spec.lean` (human-reviewed) and `Proofs.lean` (agent-written) in separate files so PR diffs stay readable.',
     ],
     nextSteps: [
-      'Read about Leanstral and DeepSeek-Prover-V2 for lower-cost proof tactic generation.',
-      'Study AWS Cedar\'s Lean 4 + SMT workflow in Case Studies to see how formal proofs pair with differential testing.',
+      'Check how AWS Cedar pairs Lean 4 specs with differential testing in Case Studies.',
     ],
   },
 ];

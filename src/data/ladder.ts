@@ -5,9 +5,8 @@ export interface VerificationRung {
   shortName: string;
   cost: string;
   guarantee: string;
-  bestFor: string;
-  aiRole: string;
-  catchExample: string;
+  realBug: string;
+  notes: string;
   toolsByLanguage: {
     rust: string;
     typescript: string;
@@ -15,6 +14,7 @@ export interface VerificationRung {
     go: string;
     cCpp: string;
   };
+  caveat?: string;
   recipeSlug?: string;
 }
 
@@ -32,31 +32,30 @@ export const VERIFICATION_LADDER: VerificationRung[] = [
   {
     rung: 1,
     id: 'types-and-contracts',
-    name: 'Static Types, Schemas & Contracts',
-    shortName: 'Types & Contracts',
-    cost: 'Minutes per feature. Runs on every save.',
-    guarantee: 'Eliminates invalid data shapes, missing branches, null errors, and boundary mismatches at compile time or runtime edges.',
-    bestFor: 'Every codebase. API inputs, state transitions encoded as discriminated unions, money/ID newtypes, and database constraints.',
-    aiRole: 'Restrict the output space before the agent writes logic. Compiler errors act as free, deterministic feedback that stops agents from inventing fields or skipping error states.',
-    catchExample: 'An AI agent returns a raw number for cents in one path and dollars in another, or forgets the "refunded" state in a switch statement.',
+    name: 'Types, Schemas & Constraints',
+    shortName: 'Types & Schemas',
+    cost: 'Minutes. Runs on every save.',
+    guarantee: 'Rules out bad shapes, missing enum branches, and unparsed boundary payloads before tests run.',
+    realBug: 'Discriminated unions + strict runtime parsing catch mismatched API payloads and forgotten status branches at compile time.',
+    notes: "Turn on strict mode and parse untrusted JSON once at the edge. It won't catch broken math or race conditions, and that's fine—it's the cheapest way to stop an agent from inventing object fields or forgetting an error branch.",
     toolsByLanguage: {
-      rust: 'rustc, newtypes, enums, typestate',
-      typescript: 'TypeScript strict, Zod, Valibot',
-      python: 'mypy / pyright, Pydantic, icontract',
-      go: 'Go types, generics, enum checks',
-      cCpp: 'Clang -Wall -Werror, UBSan, _Static_assert',
+      rust: 'rustc, newtypes, enums',
+      typescript: 'TS strict, Zod, Valibot',
+      python: 'mypy / pyright, Pydantic',
+      go: 'Go types, staticcheck',
+      cCpp: '-Wall -Werror, UBSan',
     },
   },
   {
     rung: 2,
     id: 'property-based-testing',
-    name: 'Property-Based Testing (PBT)',
+    name: 'Property-Based Testing',
     shortName: 'Property Testing',
-    cost: 'Hours to learn. Runs in seconds in CI.',
-    guarantee: 'Checks universal invariants across thousands of generated inputs and automatically shrinks failures to the smallest counterexample.',
-    bestFor: 'Parsers, serializers, pricing/tax math, filters, pagination, caches, deduplication, and any pure transformation.',
-    aiRole: 'Defeats AI test-suite overfitting. Agents can pass 5 example-based unit tests with hardcoded shortcuts, but generated edge cases expose broken assumptions fast.',
-    catchExample: 'An agent writes a CSV or URL parser that passes unit tests yet drops empty quoted fields, fails on Unicode combining marks, or breaks round-trip decode(encode(x)) == x.',
+    cost: 'About an afternoon to add. Seconds in CI.',
+    guarantee: 'Runs hundreds of generated inputs against invariants you state once, then shrinks failures to a tiny reproducer.',
+    realBug: "Hypothesis + Claude found NumPy's Wald sampler returning negative values; fast-check caught js-yaml PR #398 and Lodash prototype-pollution cases.",
+    notes: "This is where most teams get the biggest return when coding with agents. In late 2025, Anthropic and Hypothesis maintainers presented NeurIPS work where Claude wrote Hypothesis tests across NumPy, SciPy, and Pandas and surfaced real numerical and caching bugs—like NumPy's Wald sampler occasionally producing negative numbers for a strictly positive distribution. Over in TypeScript, fast-check's trophy case includes round-trip failures in js-yaml (PR #398), assertion bugs in Jest (#7937, #8403), and historical prototype-pollution bugs in Lodash.",
+    caveat: "Writing good generators can feel annoying at first. If you over-filter with assume(), the test slows to a crawl and quietly stops hitting interesting edge cases.",
     toolsByLanguage: {
       rust: 'proptest, quickcheck',
       typescript: 'fast-check',
@@ -71,30 +70,30 @@ export const VERIFICATION_LADDER: VerificationRung[] = [
     id: 'fuzzing',
     name: 'Coverage-Guided & Differential Fuzzing',
     shortName: 'Fuzzing',
-    cost: 'Half a day to wire up. Runs continuously or on PRs.',
-    guarantee: 'Mutates inputs using branch coverage feedback to trigger crashes, panics, hangs, OOMs, and mismatches against a reference oracle.',
-    bestFor: 'Untrusted input handlers: parsers, decoders, regexes, image/PDF processors, SQL builders, network protocols, and auth middleware.',
-    aiRole: 'Keep an agent-generated fast implementation tethered to a slow, 20-line reference oracle. Differential fuzzing finds the exact byte sequence where the two diverge.',
-    catchExample: 'An optimized AI decompression or markdown parser panics on a 4-byte truncated header or enters quadratic backtracking on repeated brackets.',
+    cost: 'Half a day to wire up.',
+    guarantee: 'Mutates byte inputs using branch coverage feedback to trigger panics, hangs, OOMs, or divergence from a reference parser.',
+    realBug: 'cargo-fuzz and libFuzzer routinely uncover panic DoS paths and ASan memory bugs inside Rust unsafe blocks, URL/TOML parsers, and C decoders.',
+    notes: "Whenever your code parses bytes from strangers, fuzz it. Go makes this painless because `go test -fuzz` ships in the standard toolchain—no extra packages, no special compiler. Rust's `cargo-fuzz` works well too, paired with AddressSanitizer when you have `unsafe` code. One nice trick with AI coding: write a slow, dead-simple reference function, let the agent optimize the real one, and fuzz them side by side so they can't silently disagree on weird inputs.",
+    caveat: "cargo-fuzz still expects a nightly Rust toolchain. Also check diffs for `catch_unwind` or `recover()`—agents sometimes silence panics instead of fixing the parser.",
     toolsByLanguage: {
-      rust: 'cargo-fuzz (libFuzzer), Bolero',
+      rust: 'cargo-fuzz, Bolero',
       typescript: 'Jazzer.js, fast-check',
       python: 'Atheris',
       go: 'go test -fuzz',
-      cCpp: 'libFuzzer, AFL++, ASan/UBSan',
+      cCpp: 'libFuzzer, AFL++, ASan',
     },
     recipeSlug: 'fuzzing-parsers-and-apis',
   },
   {
     rung: 4,
     id: 'model-checking',
-    name: 'Design & Protocol Model Checking',
+    name: 'Protocol & State-Machine Model Checking',
     shortName: 'Model Checking',
-    cost: '1 to 3 days per critical flow. Seconds to minutes per run.',
-    guarantee: 'Exhaustively explores every interleaving of messages, retries, crashes, and concurrent threads within a finite model.',
-    bestFor: 'Distributed workflows, webhook retries, idempotency keys, queues, locks, billing ledgers, consensus, and state machines.',
-    aiRole: 'Agents draft TLA+ or Quint models quickly, and you audit the invariants. TLC counterexample traces pinpoint concurrency bugs before you write production code.',
-    catchExample: 'Two concurrent webhook deliveries plus one retry double-charge a customer or leave an order stuck in "pending" after a partial crash.',
+    cost: '1 to 3 days for a hairy workflow.',
+    guarantee: 'Exhaustively explores every interleaving of retries, crashes, partitions, and concurrent steps in a small abstract model.',
+    realBug: "Tim Rath's 939-line TLA+ spec for AWS DynamoDB caught a 35-step silent data-loss bug that passed design reviews and fault injection.",
+    notes: "Some bugs only show up when three bad things happen in the exact wrong order. That's what happened before DynamoDB launched: a 939-line TLA+ spec ran on EC2 with TLC and found a 35-step interleaving of failures and recovery steps that silently lost data. Random tests don't hit 35-step sequences reliably. You don't need DynamoDB scale either—a 60-line model of webhook retries or idempotency keys catches double-charges before you write the handler.",
+    caveat: "TLA+'s syntax looks dated, TLC error traces take practice to read, and you'll spend your first afternoon fighting Java flags. Quint trades some legacy TLA+ features for a cleaner TypeScript-like syntax.",
     toolsByLanguage: {
       rust: 'TLA+, Quint, Loom, Stateright',
       typescript: 'TLA+, Quint',
@@ -107,19 +106,19 @@ export const VERIFICATION_LADDER: VerificationRung[] = [
   {
     rung: 5,
     id: 'smt-bounded-verification',
-    name: 'Automated Code Verification (SMT / BMC)',
+    name: 'SMT & Bounded Code Verification',
     shortName: 'SMT & Bounded Proofs',
-    cost: 'Days per module. Runs in CI in seconds to minutes.',
-    guarantee: 'Symbolically proves properties directly on real source code across every input up to defined loop/buffer bounds.',
-    bestFor: 'Safety-critical functions, bit manipulation, integer overflow checks, bounds safety, access control rules, and small core algorithms.',
-    aiRole: 'Solvers like Z3 and CBMC handle the proof search automatically. Feed the exact counterexample trace back to the coding agent until the harness passes.',
-    catchExample: 'An integer overflow in a fee calculation or slice index check that only fires when quantity is near u64::MAX.',
+    cost: 'Days per module. Runs in CI.',
+    guarantee: 'Encodes actual source code into SAT/SMT constraints to check panics, overflows, bounds, and assertions up to configured loop bounds.',
+    realBug: "In AWS's s2n-quic, libFuzzer ran 16M+ iterations on `try_fit` and missed a variable-length integer boundary bug. Kani found it in 20 seconds.",
+    notes: "Fuzzing struggles when a bug hides behind a razor-thin arithmetic condition with no coverage gradient pointing toward it. That's literally why AWS runs Kani alongside fuzzing on `s2n-quic` and Firecracker: symbolic checks look at all bit patterns at once and spit out a concrete failing input (`--concrete-playback=inplace`) you can commit as a normal regression test. If you aren't writing Rust or C, Z3 works directly from Python or TypeScript for policy rules and constraints, and Dafny compiles verified kernels out to Go, Python, JS, or C#.",
+    caveat: "Point Kani at a messy parser with unbounded loops or floating-point math and you'll burn hours tuning `--unwind`. Keep harnesses scoped to small, hot functions.",
     toolsByLanguage: {
       rust: 'Kani, Prusti, Creusot',
-      typescript: 'Z3 (policy/constraint checks)',
-      python: 'CrossHair, Z3',
-      go: 'Z3 via bindings, SymGo (research)',
-      cCpp: 'CBMC, Frama-C, ESBMC',
+      typescript: 'Z3, Dafny codegen',
+      python: 'CrossHair, Z3, Dafny codegen',
+      go: 'Z3 bindings, Dafny codegen',
+      cCpp: 'CBMC, Frama-C',
     },
     recipeSlug: 'rust-kani-bounded-proofs',
   },
@@ -128,16 +127,16 @@ export const VERIFICATION_LADDER: VerificationRung[] = [
     id: 'interactive-theorem-proving',
     name: 'Interactive Theorem Proving',
     shortName: 'Formal Proofs',
-    cost: 'Days to months depending on scope. AI agents are cutting proof cost sharply.',
-    guarantee: 'Machine-checked mathematical proof over all possible inputs and executions, with no bound limits.',
-    bestFor: 'Cryptographic primitives, compilers, authorization engines, microkernels, consensus protocols, and high-stakes financial kernels.',
-    aiRole: 'Humans own the theorem statement (specification). Proof agents like Leanstral and DeepSeek-Prover-V2 write tactics via lean-lsp-mcp until the kernel accepts the proof.',
-    catchExample: 'A subtle carry bug in a cryptographic field operation, or a policy engine rewrite rule that grants access under nested negations.',
+    cost: 'Weeks to months (dropping with AI provers).',
+    guarantee: 'Machine-checked mathematical proof over every possible input and execution, with no unwind limit.',
+    realBug: 'CompCert produced zero wrong-code bugs in the 2011 Csmith compiler study while GCC and LLVM each hit hundreds. AWS Cedar runs Lean 4 + SMT at 1B+ checks/day.',
+    notes: "Don't start here unless Rungs 1 through 5 genuinely can't cover the risk—crypto primitives, compiler passes, microkernels, consensus proofs, or authorization engines like AWS Cedar. Manually verifying seL4's 8,700 lines of C took roughly 20 person-years and 200,000 lines of Isabelle proof code. Models like Mistral's Apache 2.0 Leanstral and DeepSeek-Prover-V2 are bringing proof-tactic cost down fast, and Lean's tiny kernel still rejects bad proofs even when the model hallucinates.",
+    caveat: "You still have to write and audit the theorem statement yourself. A valid proof of the wrong spec buys you nothing—and watch out for `sorry`, `admit`, and custom axioms.",
     toolsByLanguage: {
       rust: 'Verus, Aeneas (to Lean 4)',
-      typescript: 'Dafny (codegen), Lean 4 model',
-      python: 'Dafny (codegen), Lean 4 model',
-      go: 'Dafny (codegen), Perennial (Coq/Rocq)',
+      typescript: 'Lean 4 model / Dafny',
+      python: 'Lean 4 model / Dafny',
+      go: 'Perennial (Rocq) / Dafny',
       cCpp: 'Rocq (Coq), Isabelle/HOL, F*, Lean 4',
     },
     recipeSlug: 'lean4-ai-proof-loop',

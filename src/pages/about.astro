@@ -4,28 +4,28 @@ import FormatBar from '../components/FormatBar.astro';
 ---
 
 <BaseLayout
-  title="About — Verified Software"
-  description="About verifiedsoftware.dev: an independent practitioner resource on software verification in the age of AI, built for engineers and coding agents."
+  title="About — verifiedsoftware.dev"
+  description="An independent handbook on practical software verification, with honest tool caveats and agent-readable endpoints."
   markdownUrl="/about.md"
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-[720px] mx-auto">
       <FormatBar docId="SPEC VS-08 · ABOUT" markdownUrl="/about.md" />
 
-      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-8">What this is</h1>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-8">About this site</h1>
 
       <div class="prose max-w-none">
         <p>
-          <strong>Verified Software</strong> is an independent handbook for applying software verification in the age of AI. Formal methods used to mean spending person-years proving a microkernel in Isabelle. Most teams skipped it. We cover the practical on-ramp: strict types, property-based testing, fuzzing, and state-machine model checking, all the way up to Kani, Dafny, and Lean 4.
+          Most writing about formal verification jumps straight to microkernels and Lean 4. That's cool work, and it also convinces everyday engineers the field isn't for them.
         </p>
         <p>
-          AI writes code faster than humans can read diffs. Engineers need deterministic checkers that reject broken outputs and prevent agents from overfitting to their own tests.
+          This site focuses on the practical middle: types, property tests, fuzzers, and 60-line state-machine specs that actually pay off when coding agents are cranking out half your pull requests. Kani, Dafny, and Lean 4 are here too—just framed around when they're worth the pain.
         </p>
         <p>
-          Every guide, recipe, and tool record is generated from one typed data layer. Humans read static HTML. Answer engines and coding agents consume the exact same facts through <a href="/llms.txt">/llms.txt</a>, <a href="/site.json">/site.json</a>, <a href="/tools.json">/tools.json</a>, <a href="/recipes.json">/recipes.json</a>, raw <code>.md</code> mirrors, and <code>Accept: text/markdown</code> content negotiation.
+          Every page pulls from one typed data source. Humans get static HTML; coding agents get <a href="/llms.txt">/llms.txt</a>, <a href="/llms-full.txt">/llms-full.txt</a>, <a href="/site.json">/site.json</a>, <a href="/tools.json">/tools.json</a>, <a href="/recipes.json">/recipes.json</a>, raw <code>.md</code> mirrors, and <code>Accept: text/markdown</code> negotiation.
         </p>
         <p>
-          This publication has no vendor affiliation. Tools appear based on production utility, honest limits, and how cleanly they plug into engineering and AI coding loops.
+          No vendor sponsorships. If a tool has rough edges—TLA+'s syntax, nightly Rust for <code>cargo-fuzz</code>, Kani's unwind tuning—we say so.
         </p>
       </div>
       <div class="mt-8 font-mono text-xs text-text-muted qed">Q.E.D.</div>

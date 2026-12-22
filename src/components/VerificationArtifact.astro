@@ -5,60 +5,53 @@
   <!-- Top instrument bar -->
   <div class="bg-surface-alt border-b border-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
     <span class="text-text-primary font-medium tracking-wider uppercase">
-      Specimen 01 · AI Code vs. Property Testing
+      Real Bug · AWS s2n-quic · try_fit
     </span>
-    <span class="text-text-muted uppercase tracking-wider">Python · Hypothesis</span>
+    <span class="text-text-muted uppercase tracking-wider">Rust · libFuzzer vs. Kani</span>
   </div>
 
   <!-- Split comparison -->
   <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
-    <!-- Left: False confidence from example unit tests -->
+    <!-- Left: Fuzzing missed sparse boundary -->
     <div class="p-5 flex flex-col">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">AI-Generated Function</span>
-        <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-warn-bg text-warn border border-warn/25">
-          3/3 UNIT TESTS PASS
+        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">Differential Fuzzing</span>
+        <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-warn-bg text-warn border border-warn/25 tabular">
+          16M+ RUNS · MISSED
         </span>
       </div>
-      <pre class="font-mono text-xs leading-relaxed text-text-primary bg-bg border border-border rounded p-3.5 overflow-x-auto mb-3"><code>def split_cents(total: int, ways: int):
-    share = total // ways
-    return [share] * ways
-
-assert split_cents(100, 2) == [50, 50]
-assert split_cents(100, 4) == [25, 25, 25, 25]
-assert split_cents(90, 3)  == [30, 30, 30]</code></pre>
+      <p class="text-sm text-text-primary leading-relaxed mb-3">
+        <code>try_fit</code> calculates how many bytes fit into a QUIC stream frame when variable-length integer headers shift size right at exact capacity boundaries.
+      </p>
       <p class="text-xs text-text-secondary leading-relaxed mt-auto">
-        Example tests only check inputs the agent thought to write. Rounded totals pass silently.
+        AWS ran differential property tests under <code>libFuzzer</code> for over 16 million iterations. Coverage guidance had no gradient pointing toward that exact boundary, so the assertion never fired.
       </p>
     </div>
 
-    <!-- Right: Property test + minimal counterexample -->
+    <!-- Right: Kani found it in 20s -->
     <div class="p-5 flex flex-col">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">1-Line Invariant</span>
-        <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-fail-bg text-fail border border-fail/25">
-          COUNTEREXAMPLE · 0.04s
+        <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted">Symbolic Check (Kani)</span>
+        <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-fail-bg text-fail border border-fail/25 tabular">
+          FOUND IN 20 SECONDS
         </span>
       </div>
-      <pre class="font-mono text-xs leading-relaxed text-text-primary bg-bg border border-border rounded p-3.5 overflow-x-auto mb-3"><code>@given(st.integers(0, 10_000), st.integers(1, 50))
-def test_conserves_total(total, ways):
-    assert sum(split_cents(total, ways)) == total</code></pre>
-      <div class="bg-fail-bg border border-fail/25 border-l-2 border-l-fail rounded p-3 font-mono text-xs text-fail leading-relaxed mt-auto">
-        <div class="font-semibold mb-0.5">Falsifying example:</div>
-        <div>split_cents(total=1, ways=2) -&gt; [0, 0]</div>
-        <div class="text-[11px] opacity-90">AssertionError: sum is 0, expected 1 (1¢ lost)</div>
+      <div class="bg-fail-bg border border-fail/25 border-l-2 border-l-fail rounded p-3 font-mono text-xs text-fail leading-relaxed mb-3">
+        <div class="font-semibold mb-1">Assertion tripped at encoding boundary</div>
+        <div>Kani encodes all bit patterns symbolically and emits a concrete unit test via:</div>
+        <div class="mt-1 text-[11px] font-medium">cargo kani --concrete-playback=inplace</div>
       </div>
+      <p class="text-xs text-text-secondary leading-relaxed mt-auto">
+        Doesn't replace fuzzing—point Kani at big unbounded loops and you'll fight <code>--unwind</code> all day. Fuzz wide, then aim Kani at narrow math.
+      </p>
     </div>
   </div>
 
-  <!-- Bottom verified strip -->
-  <div class="bg-pass-bg border-t border-border px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div class="font-mono text-xs text-text-primary overflow-x-auto">
-      <span class="text-pass font-semibold mr-2">FIX:</span>
-      <code>q, r = divmod(total, ways); return [q + (i &lt; r) for i in range(ways)]</code>
-    </div>
-    <span class="font-mono text-[10px] font-semibold px-2.5 py-1 rounded bg-white text-pass border border-pass/30 shrink-0 self-start sm:self-auto">
-      500/500 CASES · PASS □
-    </span>
+  <!-- Bottom source strip -->
+  <div class="bg-bg border-t border-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-text-muted">
+    <span>Source: AWS Kani Rust Verifier experience report (s2n-quic / Firecracker)</span>
+    <a href="/case-studies/#aws-kani" class="text-accent hover:text-accent-dim underline underline-offset-2">
+      Read case study &rarr;
+    </a>
   </div>
 </div>

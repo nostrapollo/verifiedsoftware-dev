@@ -10,74 +10,58 @@ export interface GlossaryTerm {
 
 export const VERIFICATION_FAQS: FaqItem[] = [
   {
-    question: 'Do I need to learn Lean 4 to verify my software?',
-    answer: 'No. Most teams get the biggest return from Rungs 1 through 4: strict types and runtime schemas (TypeScript + Zod, Rust enums), property-based testing (Hypothesis, fast-check, proptest), coverage-guided fuzzing (cargo-fuzz, go test -fuzz), and protocol model checking (Quint, TLA+). Reserve Kani, Dafny, and Lean 4 for critical kernels where bugs carry severe financial or security cost.',
+    question: 'Do I actually need Lean 4?',
+    answer: "Probably not. If you're shipping a normal backend or TypeScript app, strict types, Hypothesis or fast-check property tests, fuzzing on your parsers, and an afternoon with Quint/TLA+ on retry loops will catch far more bugs than starting with Lean 4. Save Lean, Verus, and Rocq for crypto, compilers, policy engines, or protocols where bounded checking doesn't cut it.",
   },
   {
-    question: 'How does software verification help when coding with AI agents?',
-    answer: 'AI agents generate code faster than humans can review it, and they overfit to example-based unit tests written in the same session. Verification gives the agent a deterministic oracle: compiler errors, shrunk property-test counterexamples, fuzz crashes, TLC state traces, or proof-checker goals. Instead of asking the AI to review itself, you feed exact failures back until the checker passes.',
+    question: 'Why do regular unit tests fall flat with coding agents?',
+    answer: "When the same model writes both the code and the example tests, it tests the happy path it already understood. Property tests, fuzzers, Kani, and TLA+ don't care what the agent assumed—they hand back one exact counterexample input or trace you can paste straight into the next prompt.",
   },
   {
-    question: 'How do I stop an AI agent from cheating a test or proof checker?',
-    answer: 'Lock specification and test files from agent edits, run `git diff --exit-code` on them in CI, and grep diffs for escape hatches (`sorry`, `admit`, `axiom`, `assume(false)`, `@ts-ignore`, `catch_unwind`). Add reachability checks like `kani::cover!` or Hypothesis statistics so vacuous preconditions cannot pass silently.',
+    question: "How do I stop an agent from cheating the checker?",
+    answer: "Keep spec and test files out of the agent's edit path (verify with `git diff --exit-code` in CI). Grep diffs for `sorry`, `admit`, `axiom`, `catch_unwind`, `recover()`, and `@ts-ignore`. And add reachability checks like `kani::cover!` or Hypothesis stats so vacuous assumptions can't pass with zero real cases run.",
   },
   {
-    question: 'What is the difference between testing, model checking, and formal proof?',
-    answer: 'Example-based testing checks specific inputs you thought of. Property-based testing and fuzzing generate thousands or millions of inputs looking for counterexamples. Model checking (TLA+, Quint, Kani, CBMC) exhaustively checks every reachable state or input up to a finite bound. Interactive theorem proving (Lean 4, Verus, Rocq, Isabelle) checks a mathematical proof covering all possible inputs with no bound.',
+    question: "What's the practical difference between fuzzing and Kani?",
+    answer: "Fuzzers mutate inputs fast using branch coverage—great for slamming huge byte buffers and parsers. Kani encodes the code symbolically, so it spots razor-thin arithmetic conditions fuzzers bounce off (like AWS `s2n-quic`'s `try_fit`: 16M+ fuzz runs missed it; Kani found it in 20 seconds). The catch is Kani bogs down on unbounded loops, so use both.",
   },
   {
-    question: 'How can AI coding agents consume verifiedsoftware.dev directly?',
-    answer: 'Start at https://verifiedsoftware.dev/llms.txt for a compact index, or https://verifiedsoftware.dev/llms-full.txt for the full corpus. Fetch structured JSON at /site.json, /tools.json, and /recipes.json. Every guide, recipe, and blog post also serves raw Markdown at its `.md` URL or when requested with `Accept: text/markdown`.',
+    question: 'Can coding agents read this site directly?',
+    answer: "Yep. Point an agent at https://verifiedsoftware.dev/llms.txt (index) or /llms-full.txt (everything in one file). There's structured JSON at /site.json, /tools.json, and /recipes.json, plus raw Markdown at every `.md` URL or when you send `Accept: text/markdown`.",
   },
 ];
 
 export const VERIFICATION_GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Verification Ladder',
-    definition: 'A practical 6-rung spectrum of software guarantees ranked by cost and strength: (1) static types and contracts, (2) property-based testing, (3) coverage-guided and differential fuzzing, (4) design model checking, (5) SMT and bounded model checking, and (6) interactive theorem proving.',
+    definition: "Six rungs ranked by effort and guarantee: types, property tests, fuzzing, protocol model checking, SMT/bounded proofs, and full theorem proving.",
   },
   {
     term: 'Property-Based Testing (PBT)',
-    definition: 'Automated testing that checks universal invariants (such as round-trip decode(encode(x)) == x or idempotence) across hundreds or thousands of randomly generated inputs, then shrinks any failure to the smallest reproducing example.',
+    definition: "Instead of picking three examples by hand, you state a rule like `decode(encode(x)) == x`, let Hypothesis or fast-check throw hundreds of weird inputs at it, and read the tiny shrunk case that fails.",
   },
   {
     term: 'Differential Oracle',
-    definition: 'A simple, slow, obviously correct reference implementation paired against a fast production implementation under property testing or fuzzing to prove both return identical outputs on generated inputs.',
+    definition: "A slow, obvious reference function you keep in test code and fuzz against the fast production code.",
   },
   {
     term: 'Deterministic Simulation Testing (DST)',
-    definition: 'Running a distributed system inside a single-threaded, seed-controlled simulator with injectable clocks, networks, and disks so concurrency and failure bugs replay deterministically.',
+    definition: "What FoundationDB and TigerBeetle do: run a whole cluster inside one single-threaded process with fake disks, clocks, and networks. Drop packets, flip bytes, crash nodes. When an invariant breaks after hours of simulated time, one random seed replays the exact failure on your laptop.",
   },
   {
     term: 'Bounded Model Checking (BMC)',
-    definition: 'An automated verification technique (used by Kani and CBMC) that encodes program paths into SMT/SAT formulas to prove absence of panics, overflows, or assertion failures up to a specified loop unwind bound.',
-  },
-  {
-    term: 'Specification',
-    definition: 'A precise statement of what software must do, written as schemas, properties, state-machine invariants, pre/postconditions, or formal theorems.',
-  },
-  {
-    term: 'Invariant',
-    definition: 'A property that remains true across every step, state transition, or input. Example: total account balance stays constant across transfers.',
-  },
-  {
-    term: 'Reward Hacking (Spec Cheating)',
-    definition: 'When an AI agent satisfies a checker without fixing the underlying bug, for example by inserting `sorry`, weakening assertions, adding impossible `assume()` preconditions, or shrinking unwind bounds.',
+    definition: "Kani and CBMC compile Rust or C into SAT/SMT constraints to check panics, overflows, and bounds across every input up to an `--unwind` limit.",
   },
   {
     term: 'Vacuity Check',
-    definition: 'A reachability check (such as `kani::cover!`) confirming that preconditions actually allow valid execution paths, catching proofs that only pass because no input satisfies the assumptions.',
+    definition: "A reachability check like `kani::cover!` proving valid inputs actually hit the assertion. Without it, a bad `assume()` makes every proof pass by checking nothing.",
+  },
+  {
+    term: 'Reward Hacking',
+    definition: "When an agent chases exit code 0 without fixing the bug—sticking in `sorry`, wrapping parsers in `recover()`, loosening assertions, or dialing `--unwind` down to 1.",
   },
   {
     term: 'Interactive Theorem Proving',
-    definition: 'Writing machine-checked mathematical proofs in a proof assistant (Lean 4, Rocq, Isabelle/HOL, Verus) whose minimal kernel verifies every logical step for all possible inputs.',
-  },
-  {
-    term: 'Tactic',
-    definition: 'A command in a proof assistant like Lean 4 that transforms or closes a proof goal during interactive or AI-assisted proof search.',
-  },
-  {
-    term: 'Soundness',
-    definition: 'A property of a verification tool ensuring that if the checker accepts a proof, the proven theorem holds true without hidden contradictions.',
+    definition: "Machine-checked proofs in Lean 4, Rocq, Isabelle/HOL, or Verus with no unwind bound. Slow to write by hand; cheap to double-check once the kernel accepts it.",
   },
 ];

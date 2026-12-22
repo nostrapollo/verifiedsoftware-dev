@@ -8,13 +8,13 @@ const { compact = false } = Astro.props;
 
 <div class:list={[!compact && 'text-center']}>
   {!compact && (
-    <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">The Verified Software Report</span>
+    <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">Newsletter</span>
   )}
   {!compact && (
-    <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight mb-3">Follow the verification shift</h2>
+    <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Occasional notes on what's actually working</h2>
   )}
   <p class:list={['text-text-secondary text-sm md:text-base mb-7 max-w-xl', !compact && 'mx-auto']}>
-    A biweekly dispatch covering practical verification workflows, AI proof agents, and production deployments. No hype. No filler.
+    A short email roughly every two weeks with new bugs caught by property tests, TLA+, Kani, or Lean—plus what broke when people tried them with coding agents.
   </p>
 
   <form
@@ -37,7 +37,7 @@ const { compact = false } = Astro.props;
   </form>
 
   <p class:list={['font-mono text-[11px] text-text-muted mt-3', !compact && 'text-center']}>
-    Free. Unsubscribe anytime.
+    Free. Unsubscribe in one click.
   </p>
 
   <div class="newsletter-message mt-3 text-sm hidden"></div>
@@ -65,7 +65,7 @@ const { compact = false } = Astro.props;
         const data = await res.json();
 
         if (data.success) {
-          msgEl.textContent = 'Subscribed. Welcome aboard.';
+          msgEl.textContent = "You're subscribed.";
           msgEl.className = 'newsletter-message mt-3 text-sm font-medium text-pass';
           formEl.reset();
         } else {
