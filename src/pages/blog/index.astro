@@ -9,29 +9,29 @@ const posts = (await getCollection('blog', ({ data }) => {
 
 <BaseLayout
   title="Blog — Verified Software"
-  description="Articles on formal verification, AI-driven theorem proving, and the emerging verified software stack."
+  description="Essays on practical software verification, AI-driven theorem proving, and the emerging verified software stack."
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-[700px] mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block fade-up">Blog</span>
-      <h1 class="font-serif text-4xl md:text-5xl mb-12 fade-up">Latest writing</h1>
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-[740px] mx-auto">
+      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">Blog · Essays</span>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-10">Latest writing</h1>
 
       {posts.length === 0 && (
-        <p class="text-text-secondary fade-up">No posts yet. Check back soon.</p>
+        <p class="text-text-secondary">No posts yet. Check back soon.</p>
       )}
 
-      <div class="space-y-8">
-        {posts.map(post => (
-          <a href={`/blog/${post.id}/`} class="block group fade-up">
-            <div class="flex items-baseline gap-4">
-              <time class="text-text-muted text-sm font-mono shrink-0">
+      <div class="border-t border-border">
+        {posts.map((post) => (
+          <a href={`/blog/${post.id}/`} class="block group py-6 border-b border-border">
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6">
+              <time class="text-text-muted text-xs font-mono tabular shrink-0 w-28">
                 {new Date(post.data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
               </time>
-              <div>
-                <h2 class="font-serif text-xl text-text-primary group-hover:text-accent transition-colors">
+              <div class="flex-1">
+                <h2 class="font-serif text-2xl font-medium text-text-primary group-hover:text-accent transition-colors mb-1.5">
                   {post.data.title}
                 </h2>
-                <p class="text-text-secondary text-sm mt-1">{post.data.description}</p>
+                <p class="text-text-secondary text-sm leading-relaxed">{post.data.description}</p>
               </div>
             </div>
           </a>

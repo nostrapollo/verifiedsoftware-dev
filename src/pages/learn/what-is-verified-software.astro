@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_GLOSSARY, VERIFICATION_FAQS } from '../../data/glossary';
 
 const proofAssistants = [
@@ -55,20 +56,16 @@ const jsonLd = [
   markdownUrl="/learn/what-is-verified-software.md"
   jsonLd={jsonLd}
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-[720px] mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Learn · Primer</span>
-        <a href="/learn/what-is-verified-software.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
-          Raw Markdown (.md)
-        </a>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6">What is verified software?</h1>
-      <p class="text-text-secondary text-lg leading-relaxed mb-12">
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-[740px] mx-auto">
+      <FormatBar docId="SPEC VS-02 · PRIMER" markdownUrl="/learn/what-is-verified-software.md" />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">What is verified software?</h1>
+      <p class="text-text-secondary text-lg leading-relaxed mb-10">
         Software checked by deterministic tools that rule out whole classes of bugs. Mathematical proof sits at the top of the ladder, while everyday teams start with types, property tests, fuzzers, and model checkers.
       </p>
 
-      <div class="prose">
+      <div class="prose max-w-none">
         <h2>Testing vs. verification</h2>
         <p>
           Example-based testing checks specific inputs you thought to write down. A test asserting <code>add(2, 3) == 5</code> passes without checking <code>add(2147483647, 1)</code> or millions of other corner cases. Testing shows bugs exist; stronger verification methods narrow or eliminate entire classes of bugs.
@@ -98,25 +95,28 @@ const jsonLd = [
         </p>
       </div>
 
-      <h2 class="font-serif text-2xl md:text-3xl mt-16 mb-8">Proof assistants at Rung 6</h2>
-      <div class="grid md:grid-cols-2 gap-4 mb-16">
+      <h2 class="font-serif text-2xl md:text-3xl font-medium tracking-tight mt-14 mb-6">Proof assistants at Rung 6</h2>
+      <div class="grid md:grid-cols-2 gap-4 mb-14">
         {proofAssistants.map((tool) => (
           <a
             href={tool.link}
             target="_blank"
             rel="noopener"
-            class="block bg-surface border border-border rounded-lg p-6 hover:border-accent/30 transition-colors"
+            class="group block bg-surface border border-border rounded-md p-5 hover:border-accent transition-colors"
           >
-            <h3 class="font-sans font-semibold text-text-primary mb-2">{tool.name}</h3>
+            <div class="flex items-start justify-between mb-1.5">
+              <h3 class="font-sans font-semibold text-text-primary group-hover:text-accent transition-colors">{tool.name}</h3>
+              <span class="font-mono text-xs text-text-muted group-hover:text-accent">↗</span>
+            </div>
             <p class="text-text-secondary text-sm leading-relaxed">{tool.description}</p>
           </a>
         ))}
       </div>
 
-      <div class="prose">
+      <div class="prose max-w-none">
         <h2>Core glossary</h2>
       </div>
-      <dl class="prose">
+      <dl class="prose max-w-none">
         {VERIFICATION_GLOSSARY.map((entry) => (
           <>
             <dt>{entry.term}</dt>
@@ -125,13 +125,13 @@ const jsonLd = [
         ))}
       </dl>
 
-      <div class="mt-16 pt-8 border-t border-border">
-        <h2 class="font-serif text-2xl mb-4">Keep going</h2>
-        <div class="flex flex-wrap gap-5 text-sm">
-          <a href="/learn/verification-ladder/" class="text-accent hover:text-text-primary underline underline-offset-2">6-Rung Verification Ladder &rarr;</a>
-          <a href="/workflows/" class="text-accent hover:text-text-primary underline underline-offset-2">AI + Verification Workflows &rarr;</a>
-          <a href="/case-studies/" class="text-accent hover:text-text-primary underline underline-offset-2">Case Studies &rarr;</a>
-          <a href="/recipes/" class="text-accent hover:text-text-primary underline underline-offset-2">Recipes &rarr;</a>
+      <div class="mt-14 pt-6 border-t border-border">
+        <h2 class="font-serif text-2xl font-medium mb-4 qed">Keep going</h2>
+        <div class="flex flex-wrap gap-5 text-sm font-mono">
+          <a href="/learn/verification-ladder/" class="text-accent hover:text-accent-dim underline underline-offset-4">6-Rung Ladder &rarr;</a>
+          <a href="/workflows/" class="text-accent hover:text-accent-dim underline underline-offset-4">AI Workflows &rarr;</a>
+          <a href="/case-studies/" class="text-accent hover:text-accent-dim underline underline-offset-4">Case Studies &rarr;</a>
+          <a href="/recipes/" class="text-accent hover:text-accent-dim underline underline-offset-4">Recipes &rarr;</a>
         </div>
       </div>
     </div>

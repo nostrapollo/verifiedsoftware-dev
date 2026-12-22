@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormatBar from '../components/FormatBar.astro';
 import { RESOURCE_CATEGORIES } from '../data/resources';
 ---
 
@@ -8,25 +9,21 @@ import { RESOURCE_CATEGORIES } from '../data/resources';
   description="Curated books, docs, papers, tools, and communities across property testing, fuzzing, TLA+/Quint, Kani, Dafny, and Lean 4."
   markdownUrl="/resources.md"
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-4xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Resources</span>
-        <a href="/resources.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
-          Raw Markdown (.md)
-        </a>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-4">Learn software verification</h1>
-      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-16">
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <FormatBar docId="SPEC VS-07 · RESOURCES" markdownUrl="/resources.md" />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-4">Learn software verification</h1>
+      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-14">
         Curated books, docs, tools, and articles organized across all six rungs of the verification ladder.
       </p>
 
       {RESOURCE_CATEGORIES.map((category) => (
-        <div class="mb-16">
-          <div class="flex items-baseline justify-between gap-4 mb-6">
-            <h2 class="font-serif text-2xl">{category.title}</h2>
+        <div class="mb-14">
+          <div class="flex flex-wrap items-baseline justify-between gap-4 pb-3 mb-5 border-b border-border">
+            <h2 class="font-serif text-2xl font-medium">{category.title}</h2>
             {category.rung && (
-              <span class="font-mono text-xs text-accent shrink-0">{category.rung}</span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-accent shrink-0">{category.rung}</span>
             )}
           </div>
           <div class="grid md:grid-cols-2 gap-4">
@@ -35,9 +32,14 @@ import { RESOURCE_CATEGORIES } from '../data/resources';
                 href={resource.link}
                 target="_blank"
                 rel="noopener"
-                class="block bg-surface border border-border rounded-lg p-6 hover:border-accent/30 transition-colors"
+                class="group block bg-surface border border-border rounded-md p-5 hover:border-accent transition-colors"
               >
-                <h3 class="font-sans font-semibold text-text-primary mb-2 text-sm">{resource.name}</h3>
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <h3 class="font-sans font-semibold text-text-primary group-hover:text-accent transition-colors text-sm">
+                    {resource.name}
+                  </h3>
+                  <span class="font-mono text-xs text-text-muted group-hover:text-accent">↗</span>
+                </div>
                 <p class="text-text-secondary text-sm leading-relaxed">{resource.description}</p>
               </a>
             ))}
@@ -45,9 +47,9 @@ import { RESOURCE_CATEGORIES } from '../data/resources';
         </div>
       ))}
 
-      <div class="mt-8 pt-8 border-t border-border">
+      <div class="mt-8 pt-6 border-t border-border">
         <p class="text-text-secondary text-sm">
-          Know a resource that should be here? <a href="mailto:brendan@verifiedsoftware.dev" class="text-accent hover:text-text-primary transition-colors underline underline-offset-2">Send it over</a>.
+          Know a resource that should be here? <a href="mailto:brendan@verifiedsoftware.dev" class="text-accent hover:text-accent-dim transition-colors underline underline-offset-4">Send it over</a>.
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormatBar from '../components/FormatBar.astro';
 import { AI_WORKFLOWS, ANTI_CHEAT_CHECKLIST } from '../data/workflows';
 
 const jsonLd = {
@@ -23,57 +24,56 @@ const jsonLd = {
   markdownUrl="/workflows.md"
   jsonLd={jsonLd}
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-4xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Playbooks · AI + Verification</span>
-        <a href="/workflows.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
-          Raw Markdown (.md)
-        </a>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6">AI coding + verification workflows</h1>
-      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-14">
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <FormatBar docId="SPEC VS-03 · AI WORKFLOWS" markdownUrl="/workflows.md" />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">AI coding + verification workflows</h1>
+      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-12">
         Asking an LLM to review its own output misses subtle state and boundary bugs. Replace self-review with four deterministic loops built around real checkers.
       </p>
 
-      <div class="space-y-10 mb-20">
+      <div class="space-y-8 mb-16">
         {AI_WORKFLOWS.map((wf) => (
-          <article id={wf.id} class="bg-surface border border-border rounded-lg p-6 md:p-8 scroll-mt-24">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="font-mono text-xs text-accent uppercase tracking-wider">Workflow {wf.order}</span>
-              <span class="font-mono text-xs text-text-muted">{wf.rungs}</span>
+          <article id={wf.id} class="bg-surface border border-border rounded-md overflow-hidden scroll-mt-24">
+            <div class="bg-surface-alt border-b border-border px-6 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+              <span class="text-accent font-semibold uppercase tracking-wider">Workflow {wf.order}</span>
+              <span class="text-text-muted">{wf.rungs}</span>
             </div>
-            <h2 class="font-serif text-2xl md:text-3xl mb-3">{wf.title}</h2>
-            <p class="text-text-primary text-base leading-relaxed mb-4">{wf.summary}</p>
-            <p class="text-text-secondary text-sm leading-relaxed mb-6">
-              <strong class="text-text-primary">Why it matters:</strong> {wf.problem}
-            </p>
 
-            <ol class="list-decimal list-inside space-y-2 text-text-secondary text-sm leading-relaxed mb-6">
-              {wf.steps.map((step) => (
-                <li>{step}</li>
-              ))}
-            </ol>
+            <div class="p-6 md:p-7">
+              <h2 class="font-serif text-2xl md:text-3xl font-medium mb-2.5">{wf.title}</h2>
+              <p class="text-text-primary text-base leading-relaxed mb-3">{wf.summary}</p>
+              <p class="text-text-secondary text-sm leading-relaxed mb-5">
+                <strong class="text-text-primary">Why it matters:</strong> {wf.problem}
+              </p>
 
-            <div class="bg-bg border border-border rounded-lg p-4 mb-4 overflow-x-auto">
-              <pre class="font-mono text-xs md:text-sm text-text-primary"><code>{wf.exampleCommand}</code></pre>
+              <ol class="list-decimal list-inside space-y-2 text-text-secondary text-sm leading-relaxed mb-6">
+                {wf.steps.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+
+              <div class="bg-bg border border-border rounded px-4 py-3 mb-4 overflow-x-auto">
+                <pre class="font-mono text-xs md:text-sm text-text-primary"><code>{wf.exampleCommand}</code></pre>
+              </div>
+              <div class="bg-accent-soft border-l-2 border-l-accent px-4 py-2.5 text-xs font-mono text-text-primary">
+                <span class="text-accent font-semibold uppercase mr-1.5">Guardrail:</span>{wf.guardrail}
+              </div>
             </div>
-            <p class="text-xs font-mono text-text-muted">
-              <span class="text-accent">Guardrail:</span> {wf.guardrail}
-            </p>
           </article>
         ))}
       </div>
 
       <!-- Anti-cheat checklist -->
       <div class="mb-12">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">Spec Auditing</span>
-        <h2 class="font-serif text-3xl mb-4">Anti-reward-hacking checklist</h2>
+        <span class="font-mono text-xs uppercase tracking-widest text-fail font-medium mb-2.5 block">Spec Auditing · Risk Control</span>
+        <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Anti-reward-hacking checklist</h2>
         <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-6 max-w-2xl">
           Coding agents optimize for exit code 0. Watch for these five shortcuts whenever an agent modifies tests, specs, or proofs.
         </p>
 
-        <div class="prose max-w-none">
+        <div class="prose max-w-none border-l-2 border-l-fail pl-0">
           <table>
             <thead>
               <tr>
@@ -85,7 +85,7 @@ const jsonLd = {
             <tbody>
               {ANTI_CHEAT_CHECKLIST.map((item) => (
                 <tr>
-                  <td><strong>{item.cheat}</strong></td>
+                  <td><strong class="text-fail">{item.cheat}</strong></td>
                   <td>{item.howAgentsDoIt}</td>
                   <td>{item.howToCatchIt}</td>
                 </tr>
@@ -95,9 +95,9 @@ const jsonLd = {
         </div>
       </div>
 
-      <div class="border-t border-border pt-8 flex flex-wrap gap-6 text-sm">
-        <a href="/recipes/" class="text-accent underline underline-offset-2 hover:text-text-primary">Grab a copy-paste recipe &rarr;</a>
-        <a href="/tools/" class="text-accent underline underline-offset-2 hover:text-text-primary">Compare verification tools &rarr;</a>
+      <div class="border-t border-border pt-6 flex flex-wrap gap-6 text-sm font-mono">
+        <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Grab a copy-paste recipe &rarr;</a>
+        <a href="/tools/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Compare verification tools &rarr;</a>
       </div>
     </div>
   </section>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import VerificationArtifact from '../components/VerificationArtifact.astro';
 import StatStrip from '../components/StatStrip.astro';
 import ProofBlock from '../components/ProofBlock.astro';
 import EcosystemGrid from '../components/EcosystemGrid.astro';
@@ -25,53 +26,62 @@ const faqJsonLd = {
 
 <BaseLayout
   title="Verified Software — Practical Verification in the Age of AI"
-  description="Practical software verification for engineers and coding agents. Learn the 6-rung Verification Ladder from types and property testing to fuzzing, TLA+, Kani, Dafny, and Lean 4."
+  description="Practical software verification handbook for engineers and coding agents. Learn the 6-rung Verification Ladder from types and property testing to fuzzing, TLA+, Kani, Dafny, and Lean 4."
   markdownUrl="/index.md"
   jsonLd={faqJsonLd}
 >
   <!-- Hero -->
-  <section class="min-h-[88vh] flex flex-col justify-center px-6 pt-24 pb-16">
-    <div class="max-w-4xl mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-6 block fade-up">
-        Practical Software Verification · Built for Humans & Coding Agents
-      </span>
-      <h1 class="font-serif text-4xl md:text-6xl lg:text-7xl leading-[1.08] mb-8 fade-up">
-        AI writes code fast. Use verification to prove it <em class="text-accent italic">holds.</em>
+  <section class="spec-grid pt-28 pb-16 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <span class="font-mono text-[11px] uppercase tracking-widest text-accent font-medium">
+          Specification & Handbook · Humans & Coding Agents
+        </span>
+        <div class="flex items-center gap-1.5 font-mono text-[11px]">
+          <span class="bg-accent text-white px-2 py-0.5 rounded-[3px] font-medium">HTML</span>
+          <a href="/index.md" class="bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors">.md</a>
+          <a href="/site.json" class="bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors">site.json</a>
+          <a href="/llms.txt" class="bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors">llms.txt</a>
+        </div>
+      </div>
+
+      <h1 class="font-serif text-4xl md:text-6xl font-medium leading-[1.06] tracking-tight text-text-primary max-w-4xl mb-6">
+        AI writes code fast. Use verification to prove it <em class="text-accent italic font-normal">holds.</em>
       </h1>
-      <p class="text-text-secondary text-lg md:text-xl leading-relaxed max-w-2xl mb-10 fade-up">
+      <p class="text-text-secondary text-lg md:text-xl leading-relaxed max-w-2xl mb-8">
         You do not need a PhD or Lean 4 to verify real software. Start with strict types, property-based testing, fuzzing, and state-machine checks. Climb to Kani, Dafny, and formal proofs when the stakes demand it.
       </p>
-      <div class="flex flex-wrap items-center gap-4 fade-up">
+
+      <div class="flex flex-wrap items-center gap-3 mb-12">
         <a
           href="/learn/verification-ladder/"
-          class="inline-block bg-accent text-bg px-7 py-3 rounded font-semibold hover:bg-accent-dim transition-colors"
+          class="inline-block bg-accent text-white px-6 py-2.5 rounded text-sm font-medium hover:bg-accent-dim transition-colors"
         >
           Start with the Verification Ladder
         </a>
         <a
           href="/recipes/"
-          class="inline-block border border-border text-text-primary px-7 py-3 rounded font-medium hover:border-accent/50 hover:text-accent transition-colors"
+          class="inline-block bg-surface border border-border text-text-primary px-6 py-2.5 rounded text-sm font-medium hover:border-accent hover:text-accent transition-colors"
         >
           Browse Copy-Paste Recipes
         </a>
       </div>
-      <div class="mt-8 font-mono text-xs text-text-muted fade-up">
-        For agents: <a href="/llms.txt" class="text-accent hover:underline">/llms.txt</a> · <a href="/tools.json" class="text-accent hover:underline">/tools.json</a> · <a href="/recipes.json" class="text-accent hover:underline">/recipes.json</a> · <a href="/index.md" class="text-accent hover:underline">/index.md</a>
-      </div>
+
+      <VerificationArtifact />
     </div>
   </section>
 
   <StatStrip />
 
   <!-- Verification Ladder Overview -->
-  <section id="ladder" class="py-24 px-6">
+  <section id="ladder" class="py-20 px-6">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 fade-up">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 fade-up">
         <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">01 — The Ladder</span>
-          <h2 class="font-serif text-3xl md:text-4xl">Six rungs from types to formal proof</h2>
+          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2.5 block">01 / Verification Ladder</span>
+          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight">Six rungs from types to formal proof</h2>
         </div>
-        <a href="/learn/verification-ladder/" class="text-sm text-accent hover:text-text-primary transition-colors underline underline-offset-2 shrink-0">
+        <a href="/learn/verification-ladder/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
           Full ladder & language matrix &rarr;
         </a>
       </div>
@@ -80,15 +90,17 @@ const faqJsonLd = {
         {VERIFICATION_LADDER.map((rung) => (
           <a
             href={`/learn/verification-ladder/#${rung.id}`}
-            class="block bg-surface border border-border rounded-lg p-6 hover:border-accent/40 transition-colors fade-up"
+            class="group flex flex-col bg-surface border border-border border-t-2 border-t-border hover:border-accent hover:border-t-accent rounded-md p-5 transition-colors fade-up"
           >
-            <div class="flex items-center justify-between mb-3">
-              <span class="font-mono text-xs text-accent">RUNG {rung.rung}</span>
-              <span class="font-mono text-[11px] text-text-muted">{rung.cost.split('.')[0]}</span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-[11px] font-semibold text-accent tabular">RUNG 0{rung.rung}</span>
+              <span class="font-mono text-[10px] text-text-muted">{rung.cost.split('.')[0]}</span>
             </div>
-            <h3 class="font-serif text-xl text-text-primary mb-2">{rung.shortName}</h3>
+            <h3 class="font-serif text-xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
+              {rung.shortName}
+            </h3>
             <p class="text-text-secondary text-sm leading-relaxed mb-4">{rung.guarantee}</p>
-            <div class="font-mono text-[11px] text-text-muted border-t border-border pt-3">
+            <div class="mt-auto font-mono text-[11px] text-text-muted border-t border-border pt-3">
               TS: {rung.toolsByLanguage.typescript.split(',')[0]} · Py: {rung.toolsByLanguage.python.split(',')[0]} · Rust: {rung.toolsByLanguage.rust.split(',')[0]}
             </div>
           </a>
@@ -98,14 +110,14 @@ const faqJsonLd = {
   </section>
 
   <!-- AI Workflows Preview -->
-  <section class="py-20 px-6 bg-surface/50 border-y border-border">
+  <section class="py-20 px-6 bg-surface-alt border-y border-border">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 fade-up">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 fade-up">
         <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">02 — AI Workflows</span>
-          <h2 class="font-serif text-3xl md:text-4xl">Stop vibe-checking AI diffs</h2>
+          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2.5 block">02 / AI Workflows</span>
+          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight">Stop vibe-checking AI diffs</h2>
         </div>
-        <a href="/workflows/" class="text-sm text-accent hover:text-text-primary transition-colors underline underline-offset-2 shrink-0">
+        <a href="/workflows/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
           All 4 workflows & anti-cheat guide &rarr;
         </a>
       </div>
@@ -114,10 +126,15 @@ const faqJsonLd = {
         {AI_WORKFLOWS.map((wf) => (
           <a
             href={`/workflows/#${wf.id}`}
-            class="block bg-bg border border-border rounded-lg p-6 hover:border-accent/40 transition-colors fade-up"
+            class="group block bg-surface border border-border rounded-md p-6 hover:border-accent transition-colors fade-up"
           >
-            <span class="font-mono text-xs text-accent mb-2 block">{wf.order} · {wf.rungs}</span>
-            <h3 class="font-serif text-xl text-text-primary mb-2">{wf.title}</h3>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-[11px] font-semibold text-accent">WORKFLOW {wf.order}</span>
+              <span class="font-mono text-[10px] text-text-muted">{wf.rungs}</span>
+            </div>
+            <h3 class="font-serif text-2xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
+              {wf.title}
+            </h3>
             <p class="text-text-secondary text-sm leading-relaxed">{wf.summary}</p>
           </a>
         ))}
@@ -126,38 +143,40 @@ const faqJsonLd = {
   </section>
 
   <!-- Copy-Paste Recipes -->
-  <section class="py-24 px-6">
+  <section class="py-20 px-6">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 fade-up">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 fade-up">
         <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">03 — Recipes</span>
-          <h2 class="font-serif text-3xl md:text-4xl">Runnable playbooks for teams and agents</h2>
+          <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2.5 block">03 / Recipes</span>
+          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight">Runnable playbooks for teams and agents</h2>
         </div>
-        <a href="/recipes/" class="text-sm text-accent hover:text-text-primary transition-colors underline underline-offset-2 shrink-0">
+        <a href="/recipes/" class="font-mono text-xs text-accent hover:text-accent-dim underline underline-offset-4 shrink-0">
           Browse all recipes &rarr;
         </a>
       </div>
 
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {VERIFICATION_RECIPES.map((recipe) => (
-          <div class="bg-surface border border-border rounded-lg p-6 flex flex-col justify-between fade-up">
+          <div class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between fade-up">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="font-mono text-[11px] text-accent">{recipe.rungLabel}</span>
-                <span class="font-mono text-[11px] text-text-muted">{recipe.timeToFirstCheck}</span>
+                <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/20">
+                  RUNG 0{recipe.rung}
+                </span>
+                <span class="font-mono text-[11px] text-text-muted tabular">{recipe.timeToFirstCheck}</span>
               </div>
               <a href={`/recipes/${recipe.slug}/`} class="block group">
-                <h3 class="font-serif text-xl text-text-primary group-hover:text-accent transition-colors mb-2">
+                <h3 class="font-serif text-xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
                   {recipe.shortTitle}
                 </h3>
               </a>
               <p class="text-text-secondary text-sm leading-relaxed mb-4">{recipe.summary}</p>
             </div>
-            <div class="flex items-center justify-between pt-3 border-t border-border text-xs font-mono">
-              <a href={`/recipes/${recipe.slug}/`} class="text-text-primary hover:text-accent transition-colors">
+            <div class="flex items-center justify-between pt-3 border-t border-border font-mono text-xs">
+              <a href={`/recipes/${recipe.slug}/`} class="text-text-primary hover:text-accent transition-colors font-medium">
                 Read guide &rarr;
               </a>
-              <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-text-primary transition-colors">
+              <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-accent-dim transition-colors">
                 .md
               </a>
             </div>
@@ -167,35 +186,44 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <!-- Agent Resource Callout -->
-  <section class="py-16 px-6 border-y border-border bg-surface">
-    <div class="max-w-4xl mx-auto fade-up">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">04 — Agent-First Resource</span>
-      <h2 class="font-serif text-2xl md:text-3xl mb-3">Pull verification context straight into your coding agent</h2>
-      <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-6 max-w-2xl">
-        Every guide, recipe, and blog post serves clean Markdown via its <code class="font-mono text-accent">.md</code> mirror or <code class="font-mono text-accent">Accept: text/markdown</code> content negotiation. Structured indexes stay in sync with the HTML site.
-      </p>
-      <div class="bg-bg border border-border rounded-lg p-4 overflow-x-auto mb-6">
-        <pre class="font-mono text-xs md:text-sm text-text-primary"><code>curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/property-testing-ai-code</code></pre>
-      </div>
-      <div class="flex flex-wrap gap-4 font-mono text-xs">
-        <a href="/llms.txt" class="text-accent hover:underline">/llms.txt</a>
-        <a href="/llms-full.txt" class="text-accent hover:underline">/llms-full.txt</a>
-        <a href="/site.json" class="text-accent hover:underline">/site.json</a>
-        <a href="/tools.json" class="text-accent hover:underline">/tools.json</a>
-        <a href="/recipes.json" class="text-accent hover:underline">/recipes.json</a>
-        <a href="/.well-known/agent-card.json" class="text-accent hover:underline">/.well-known/agent-card.json</a>
+  <!-- Agent-Native Endpoints -->
+  <section class="py-16 px-6 bg-surface border-y border-border">
+    <div class="max-w-5xl mx-auto fade-up">
+      <div class="border border-border rounded-md overflow-hidden">
+        <div class="bg-surface-alt border-b border-border px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+          <span class="font-semibold text-text-primary uppercase tracking-wider">04 / Agent-Native Interface</span>
+          <span class="text-pass font-medium">CONTENT-SIGNAL: AI-TRAIN=YES, AI-INPUT=YES</span>
+        </div>
+        <div class="p-6 md:p-8 bg-bg">
+          <h2 class="font-serif text-2xl md:text-3xl font-medium tracking-tight mb-2">
+            Pull verification context straight into your coding agent
+          </h2>
+          <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-5 max-w-2xl">
+            Every guide, recipe, and blog post serves clean Markdown at its <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-xs">.md</code> URL or via <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-xs">Accept: text/markdown</code> content negotiation.
+          </p>
+          <div class="bg-surface border border-border rounded px-4 py-3 overflow-x-auto mb-6">
+            <pre class="font-mono text-xs md:text-sm text-text-primary"><code>curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/property-testing-ai-code</code></pre>
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono text-xs">
+            <a href="/llms.txt" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/llms.txt</a>
+            <a href="/llms-full.txt" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/llms-full.txt</a>
+            <a href="/site.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/site.json</a>
+            <a href="/tools.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/tools.json</a>
+            <a href="/recipes.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/recipes.json</a>
+            <a href="/.well-known/agent-card.json" class="bg-surface border border-border hover:border-accent hover:text-accent text-text-secondary px-2.5 py-1 rounded transition-colors">/.well-known/agent-card.json</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Proof snippet -->
-  <section class="py-20 px-6">
+  <!-- Apex Example -->
+  <section class="py-20 px-6 bg-surface-alt/50 border-b border-border">
     <div class="max-w-4xl mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block fade-up">05 — Apex Example</span>
-      <h2 class="font-serif text-3xl md:text-4xl mb-4 fade-up">When you do climb to Rung 6</h2>
-      <p class="text-text-secondary max-w-2xl mb-6 fade-up">
-        At the top of the ladder, machine-checked Lean 4 proofs cover every possible input at once. Here is a real theorem from an AI-assisted C-to-Lean port of zlib.
+      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2.5 block fade-up">05 / Apex Example</span>
+      <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight mb-3 fade-up">When you do climb to Rung 6</h2>
+      <p class="text-text-secondary text-sm md:text-base max-w-2xl mb-6 fade-up">
+        At the top of the ladder, machine-checked Lean 4 proofs cover every possible input at once. Below is a real round-trip theorem from an AI-assisted C-to-Lean port of zlib.
       </p>
       <ProofBlock />
     </div>
@@ -203,15 +231,15 @@ const faqJsonLd = {
 
   <EcosystemGrid />
 
-  <!-- FAQ Section (matches FAQPage JSON-LD) -->
-  <section class="py-20 px-6 border-t border-border">
-    <div class="max-w-[760px] mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block fade-up">FAQ</span>
-      <h2 class="font-serif text-3xl mb-10 fade-up">Common questions</h2>
-      <div class="space-y-8">
+  <!-- FAQ Section -->
+  <section class="py-20 px-6 bg-surface border-t border-border">
+    <div class="max-w-[780px] mx-auto">
+      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2.5 block fade-up">07 / FAQ</span>
+      <h2 class="font-serif text-3xl font-medium tracking-tight mb-8 fade-up">Common questions</h2>
+      <div class="border-t border-border">
         {VERIFICATION_FAQS.map((faq) => (
-          <div class="fade-up border-b border-border pb-6 last:border-b-0">
-            <h3 class="font-serif text-xl text-text-primary mb-2">{faq.question}</h3>
+          <div class="fade-up border-b border-border py-6">
+            <h3 class="font-serif text-xl font-medium text-text-primary mb-2">{faq.question}</h3>
             <p class="text-text-secondary text-sm md:text-base leading-relaxed">{faq.answer}</p>
           </div>
         ))}
@@ -219,7 +247,7 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section id="subscribe" class="py-24 px-6 border-t border-border">
+  <section id="subscribe" class="py-20 px-6 bg-bg border-t border-border">
     <div class="max-w-xl mx-auto">
       <NewsletterSignup />
     </div>

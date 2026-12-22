@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormatBar from '../components/FormatBar.astro';
 ---
 
 <BaseLayout
@@ -7,30 +8,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="About verifiedsoftware.dev: an independent practitioner resource on software verification in the age of AI, built for engineers and coding agents."
   markdownUrl="/about.md"
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-[700px] mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">About</span>
-        <a href="/about.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
-          Raw Markdown (.md)
-        </a>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-10">What this is</h1>
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-[720px] mx-auto">
+      <FormatBar docId="SPEC VS-08 · ABOUT" markdownUrl="/about.md" />
 
-      <div class="space-y-6 text-text-secondary leading-relaxed">
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-8">What this is</h1>
+
+      <div class="prose max-w-none">
         <p>
-          <strong class="text-text-primary">Verified Software</strong> is an independent handbook for applying software verification in the age of AI. Formal methods used to mean spending person-years proving a microkernel in Isabelle. Most teams skipped it. We cover the practical on-ramp: strict types, property-based testing, fuzzing, and state-machine model checking, all the way up to Kani, Dafny, and Lean 4.
+          <strong>Verified Software</strong> is an independent handbook for applying software verification in the age of AI. Formal methods used to mean spending person-years proving a microkernel in Isabelle. Most teams skipped it. We cover the practical on-ramp: strict types, property-based testing, fuzzing, and state-machine model checking, all the way up to Kani, Dafny, and Lean 4.
         </p>
         <p>
           AI writes code faster than humans can read diffs. Engineers need deterministic checkers that reject broken outputs and prevent agents from overfitting to their own tests.
         </p>
         <p>
-          Every guide, recipe, and tool record is generated from one typed data layer. Humans read static HTML. Answer engines and coding agents consume the exact same facts through <a href="/llms.txt" class="text-accent underline underline-offset-2">/llms.txt</a>, <a href="/site.json" class="text-accent underline underline-offset-2">/site.json</a>, <a href="/tools.json" class="text-accent underline underline-offset-2">/tools.json</a>, <a href="/recipes.json" class="text-accent underline underline-offset-2">/recipes.json</a>, raw <code class="font-mono text-accent">.md</code> mirrors, and <code class="font-mono text-accent">Accept: text/markdown</code> content negotiation.
+          Every guide, recipe, and tool record is generated from one typed data layer. Humans read static HTML. Answer engines and coding agents consume the exact same facts through <a href="/llms.txt">/llms.txt</a>, <a href="/site.json">/site.json</a>, <a href="/tools.json">/tools.json</a>, <a href="/recipes.json">/recipes.json</a>, raw <code>.md</code> mirrors, and <code>Accept: text/markdown</code> content negotiation.
         </p>
         <p>
           This publication has no vendor affiliation. Tools appear based on production utility, honest limits, and how cleanly they plug into engineering and AI coding loops.
         </p>
       </div>
+      <div class="mt-8 font-mono text-xs text-text-muted qed">Q.E.D.</div>
     </div>
   </section>
 </BaseLayout>

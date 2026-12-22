@@ -1,0 +1,37 @@
+---
+interface Props {
+  docId: string;
+  markdownUrl: string;
+  jsonUrl?: string;
+  jsonLabel?: string;
+}
+
+const { docId, markdownUrl, jsonUrl, jsonLabel = 'JSON' } = Astro.props;
+---
+
+<div class="bg-surface border border-border rounded px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono mb-8">
+  <span class="text-text-muted tracking-wider uppercase">{docId}</span>
+  <div class="flex flex-wrap items-center gap-1.5">
+    <span class="bg-accent text-white px-2 py-0.5 rounded-[3px] font-medium">HTML</span>
+    <a
+      href={markdownUrl}
+      class="bg-surface-alt border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors"
+    >
+      .md
+    </a>
+    {jsonUrl && (
+      <a
+        href={jsonUrl}
+        class="bg-surface-alt border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors"
+      >
+        {jsonLabel}
+      </a>
+    )}
+    <a
+      href="/llms.txt"
+      class="bg-surface-alt border border-border text-text-secondary hover:text-accent hover:border-accent px-2 py-0.5 rounded-[3px] transition-colors"
+    >
+      llms.txt
+    </a>
+  </div>
+</div>

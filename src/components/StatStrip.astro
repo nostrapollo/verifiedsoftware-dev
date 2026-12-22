@@ -1,18 +1,19 @@
 ---
 const stats = [
-  { value: '$2.41T', label: 'Annual cost of poor software quality (US)' },
-  { value: '210K+', label: 'Formalized theorems in Lean\'s Mathlib' },
-  { value: '1B+', label: 'Automated-reasoning checks run daily at AWS' },
-  { value: '1', label: 'Proof needed to cover every possible input' },
+  { id: '01', value: '$2.41T', label: 'Annual cost of poor software quality (US, CISQ)' },
+  { id: '02', value: '210K+', label: 'Formalized theorems in Lean\'s Mathlib' },
+  { id: '03', value: '1B+', label: 'Automated-reasoning checks run daily at AWS' },
+  { id: '04', value: '92×', label: 'Reported Leanstral cost drop at pass@16' },
 ];
 ---
 
-<section class="bg-surface border-y border-border py-16 px-6 fade-up">
-  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
-    {stats.map(stat => (
-      <div class="text-center">
-        <div class="font-serif text-3xl md:text-4xl text-accent mb-2">{stat.value}</div>
-        <div class="text-text-secondary text-sm leading-snug">{stat.label}</div>
+<section class="bg-surface border-y border-border fade-up">
+  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border">
+    {stats.map((stat) => (
+      <div class="px-6 py-8 md:py-10">
+        <span class="font-mono text-[10px] tracking-widest text-text-muted block mb-2">METRIC {stat.id}</span>
+        <div class="font-serif text-3xl md:text-4xl font-medium text-text-primary tabular mb-1.5">{stat.value}</div>
+        <div class="text-text-secondary text-xs md:text-sm leading-snug">{stat.label}</div>
       </div>
     ))}
   </div>

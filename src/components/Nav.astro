@@ -9,9 +9,10 @@ const links = [
 ];
 ---
 
-<nav class="fixed top-0 left-0 right-0 z-50 bg-bg/85 backdrop-blur-md border-b border-border">
-  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-    <a href="/" class="font-mono text-accent text-sm tracking-wide hover:text-text-primary transition-colors">
+<nav class="fixed top-0 left-0 right-0 z-50 border-t-2 border-t-accent bg-bg/92 backdrop-blur-md border-b border-border">
+  <div class="max-w-6xl mx-auto px-6 h-15 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5 font-mono text-sm font-medium text-text-primary hover:text-accent transition-colors tracking-tight">
+      <span class="inline-block w-2.5 h-2.5 bg-accent shrink-0" aria-hidden="true"></span>
       verifiedsoftware.dev
     </a>
 
@@ -22,32 +23,39 @@ const links = [
         </a>
       ))}
       <a
+        href="/llms.txt"
+        class="font-mono text-xs text-text-muted hover:text-accent transition-colors border-l border-border pl-5"
+      >
+        /llms.txt
+      </a>
+      <a
         href="/subscribe/"
-        class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
+        class="text-sm bg-accent text-white px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
       >
         Subscribe
       </a>
     </div>
 
-    <div class="md:hidden flex items-center gap-4">
+    <div class="md:hidden flex items-center gap-3">
       <details class="relative">
-        <summary class="text-sm text-text-secondary cursor-pointer list-none flex items-center gap-1 hover:text-text-primary transition-colors">
+        <summary class="text-sm text-text-secondary cursor-pointer list-none flex items-center gap-1 hover:text-text-primary transition-colors border border-border bg-surface rounded px-2.5 py-1">
           Menu
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </summary>
-        <div class="absolute right-0 top-10 bg-surface border border-border rounded-lg p-4 flex flex-col gap-3 min-w-[180px] shadow-lg">
+        <div class="absolute right-0 top-10 bg-surface border border-border rounded-md p-4 flex flex-col gap-3 min-w-[190px] shadow-md">
           {links.map((link) => (
-            <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">
+            <a href={link.href} class="text-sm text-text-secondary hover:text-accent transition-colors">
               {link.label}
             </a>
           ))}
-          <a href="/resources/" class="text-sm text-text-secondary hover:text-text-primary transition-colors">Resources</a>
-          <a href="/about/" class="text-sm text-text-secondary hover:text-text-primary transition-colors">About</a>
+          <a href="/resources/" class="text-sm text-text-secondary hover:text-accent transition-colors">Resources</a>
+          <a href="/about/" class="text-sm text-text-secondary hover:text-accent transition-colors">About</a>
+          <a href="/llms.txt" class="font-mono text-xs text-accent border-t border-border pt-2.5">/llms.txt</a>
         </div>
       </details>
       <a
         href="/subscribe/"
-        class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
+        class="text-sm bg-accent text-white px-3.5 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
       >
         Subscribe
       </a>

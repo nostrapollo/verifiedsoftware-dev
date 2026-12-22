@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_LADDER, LANGUAGE_DECISION_MATRIX } from '../../data/ladder';
 import { VERIFICATION_FAQS } from '../../data/glossary';
 
@@ -35,62 +36,70 @@ const jsonLd = [
   markdownUrl="/learn/verification-ladder.md"
   jsonLd={jsonLd}
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-4xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Learn · Core Guide</span>
-        <a href="/learn/verification-ladder.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
-          Raw Markdown (.md)
-        </a>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6">The 6-Rung Verification Ladder</h1>
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <FormatBar docId="SPEC VS-01 · VERIFICATION LADDER" markdownUrl="/learn/verification-ladder.md" />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">The 6-Rung Verification Ladder</h1>
       <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-12">
         Formal proof in Lean 4 sits at Rung 6. Most engineering teams catch 80% of AI-generated bugs on Rungs 1 through 4 in an afternoon. Pick the lowest rung that eliminates the bug class you care about.
       </p>
 
-      <div class="space-y-8 mb-16">
+      <div class="space-y-6 mb-16">
         {VERIFICATION_LADDER.map((rung) => (
-          <article id={rung.id} class="bg-surface border border-border rounded-lg p-6 md:p-8 scroll-mt-24">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-              <div class="flex items-baseline gap-3">
-                <span class="font-mono text-xs text-accent uppercase tracking-wider">Rung {rung.rung}</span>
-                <h2 class="font-serif text-2xl md:text-3xl text-text-primary">{rung.name}</h2>
+          <article
+            id={rung.id}
+            class="bg-surface border border-border border-t-2 border-t-accent/70 rounded-md overflow-hidden scroll-mt-24"
+          >
+            <div class="bg-surface-alt border-b border-border px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-baseline gap-3">
+                <span class="font-mono text-xs font-semibold text-accent tabular">RUNG 0{rung.rung}</span>
+                <h2 class="font-serif text-2xl font-medium text-text-primary">{rung.name}</h2>
               </div>
-              <span class="font-mono text-xs text-text-muted">{rung.cost}</span>
+              <span class="font-mono text-[11px] text-text-muted">{rung.cost}</span>
             </div>
 
-            <div class="grid md:grid-cols-2 gap-6 mt-5 text-sm leading-relaxed">
-              <div>
-                <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Guarantee</h3>
-                <p class="text-text-secondary">{rung.guarantee}</p>
+            <div class="p-6">
+              <div class="grid md:grid-cols-2 gap-6 text-sm leading-relaxed">
+                <div>
+                  <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Guarantee</h3>
+                  <p class="text-text-secondary">{rung.guarantee}</p>
+                </div>
+                <div>
+                  <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Best For</h3>
+                  <p class="text-text-secondary">{rung.bestFor}</p>
+                </div>
+                <div>
+                  <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Role in AI Coding</h3>
+                  <p class="text-text-secondary">{rung.aiRole}</p>
+                </div>
+                <div>
+                  <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Example Bug Caught</h3>
+                  <p class="text-text-secondary">{rung.catchExample}</p>
+                </div>
               </div>
-              <div>
-                <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Best For</h3>
-                <p class="text-text-secondary">{rung.bestFor}</p>
-              </div>
-              <div>
-                <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Role in AI Coding</h3>
-                <p class="text-text-secondary">{rung.aiRole}</p>
-              </div>
-              <div>
-                <h3 class="font-mono text-[11px] uppercase tracking-wider text-text-muted mb-1">Example Bug Caught</h3>
-                <p class="text-text-secondary">{rung.catchExample}</p>
-              </div>
-            </div>
 
-            <div class="mt-6 pt-5 border-t border-border flex flex-wrap items-center justify-between gap-4">
-              <div class="font-mono text-xs text-text-secondary space-y-1">
-                <div><span class="text-text-muted">TS:</span> {rung.toolsByLanguage.typescript} · <span class="text-text-muted">Python:</span> {rung.toolsByLanguage.python}</div>
-                <div><span class="text-text-muted">Rust:</span> {rung.toolsByLanguage.rust} · <span class="text-text-muted">Go:</span> {rung.toolsByLanguage.go} · <span class="text-text-muted">C/C++:</span> {rung.toolsByLanguage.cCpp}</div>
+              <div class="mt-6 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-4">
+                <div class="font-mono text-xs text-text-secondary space-y-1">
+                  <div>
+                    <span class="text-text-muted">TS:</span> {rung.toolsByLanguage.typescript} ·
+                    <span class="text-text-muted"> Python:</span> {rung.toolsByLanguage.python}
+                  </div>
+                  <div>
+                    <span class="text-text-muted">Rust:</span> {rung.toolsByLanguage.rust} ·
+                    <span class="text-text-muted"> Go:</span> {rung.toolsByLanguage.go} ·
+                    <span class="text-text-muted"> C/C++:</span> {rung.toolsByLanguage.cCpp}
+                  </div>
+                </div>
+                {rung.recipeSlug && (
+                  <a
+                    href={`/recipes/${rung.recipeSlug}/`}
+                    class="font-mono text-xs bg-accent text-white px-3.5 py-1.5 rounded hover:bg-accent-dim transition-colors shrink-0"
+                  >
+                    Open Recipe &rarr;
+                  </a>
+                )}
               </div>
-              {rung.recipeSlug && (
-                <a
-                  href={`/recipes/${rung.recipeSlug}/`}
-                  class="font-mono text-xs bg-accent/10 border border-accent/30 text-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors shrink-0"
-                >
-                  Open Recipe &rarr;
-                </a>
-              )}
             </div>
           </article>
         ))}
@@ -98,8 +107,8 @@ const jsonLd = [
 
       <!-- Language Decision Matrix -->
       <div class="mb-16">
-        <h2 class="font-serif text-3xl mb-4">Decision matrix by language</h2>
-        <p class="text-text-secondary text-sm mb-6">
+        <h2 class="font-serif text-3xl font-medium tracking-tight mb-3">Decision matrix by language</h2>
+        <p class="text-text-secondary text-sm mb-5">
           Recommended starting tools across every rung. Full install and verify commands live in the <a href="/tools/" class="text-accent underline underline-offset-2">Tool Matrix</a>.
         </p>
         <div class="prose max-w-none">
@@ -132,8 +141,8 @@ const jsonLd = [
         </div>
       </div>
 
-      <div class="bg-surface border border-border rounded-lg p-6 md:p-8">
-        <h2 class="font-serif text-2xl mb-4">Practical adoption rule</h2>
+      <div class="bg-surface border border-border border-l-2 border-l-accent rounded-md p-6 md:p-8">
+        <h2 class="font-serif text-2xl font-medium mb-4 qed">Practical adoption rule</h2>
         <ol class="list-decimal list-inside space-y-2 text-text-secondary text-sm md:text-base leading-relaxed">
           <li>Turn on strict types and runtime schema parsing at every external boundary (Rung 1).</li>
           <li>Add property-based tests to pure logic, parsers, and financial math touched by AI agents (Rung 2).</li>
@@ -142,10 +151,10 @@ const jsonLd = [
           <li>Add Kani, CBMC, or Dafny proofs for small high-risk functions (Rung 5).</li>
           <li>Reach for Lean 4, Verus, or Rocq when bounded guarantees cannot cover the risk (Rung 6).</li>
         </ol>
-        <div class="flex flex-wrap gap-5 mt-6 text-sm">
-          <a href="/workflows/" class="text-accent underline underline-offset-2 hover:text-text-primary">AI + Verification Workflows &rarr;</a>
-          <a href="/recipes/" class="text-accent underline underline-offset-2 hover:text-text-primary">Copy-Paste Recipes &rarr;</a>
-          <a href="/tools/" class="text-accent underline underline-offset-2 hover:text-text-primary">Tool Matrix &rarr;</a>
+        <div class="flex flex-wrap gap-5 mt-6 text-sm font-mono">
+          <a href="/workflows/" class="text-accent underline underline-offset-4 hover:text-accent-dim">AI + Verification Workflows &rarr;</a>
+          <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Copy-Paste Recipes &rarr;</a>
+          <a href="/tools/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Tool Matrix &rarr;</a>
         </div>
       </div>
     </div>

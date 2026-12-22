@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_RECIPES } from '../../data/recipes';
 
 const jsonLd = {
@@ -22,47 +23,49 @@ const jsonLd = {
   markdownUrl="/recipes.md"
   jsonLd={jsonLd}
 >
-  <section class="pt-32 pb-24 px-6">
+  <section class="pt-28 pb-24 px-6">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Recipes · Runnable Playbooks</span>
-        <div class="flex items-center gap-4 font-mono text-xs">
-          <a href="/recipes.md" class="text-accent hover:text-text-primary underline underline-offset-2">.md</a>
-          <a href="/recipes.json" class="text-accent hover:text-text-primary underline underline-offset-2">/recipes.json</a>
-        </div>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6">Verification recipes</h1>
+      <FormatBar
+        docId="SPEC VS-05 · RECIPES"
+        markdownUrl="/recipes.md"
+        jsonUrl="/recipes.json"
+        jsonLabel="recipes.json"
+      />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">Verification recipes</h1>
       <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-12">
-        Focused runbooks you can copy into a repo or hand directly to a coding agent. Every recipe ships a raw <code class="font-mono text-accent">.md</code> mirror with install steps, code examples, a prompt template, and anti-cheat checks.
+        Focused runbooks you can copy into a repo or hand directly to a coding agent. Every recipe ships a raw <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-sm">.md</code> mirror with install steps, code examples, a prompt template, and anti-cheat checks.
       </p>
 
-      <div class="grid md:grid-cols-2 gap-6">
+      <div class="grid md:grid-cols-2 gap-5">
         {VERIFICATION_RECIPES.map((recipe) => (
-          <article class="bg-surface border border-border rounded-lg p-6 flex flex-col justify-between">
+          <article class="bg-surface border border-border rounded-md p-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="font-mono text-xs text-accent">{recipe.rungLabel}</span>
-                <span class="font-mono text-xs text-text-muted">{recipe.timeToFirstCheck}</span>
+                <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/20">
+                  {recipe.rungLabel}
+                </span>
+                <span class="font-mono text-xs text-text-muted tabular">{recipe.timeToFirstCheck}</span>
               </div>
               <a href={`/recipes/${recipe.slug}/`} class="block group">
-                <h2 class="font-serif text-2xl text-text-primary group-hover:text-accent transition-colors mb-2">
+                <h2 class="font-serif text-2xl font-medium text-text-primary group-hover:text-accent transition-colors mb-2">
                   {recipe.title}
                 </h2>
               </a>
               <p class="text-text-secondary text-sm leading-relaxed mb-4">{recipe.summary}</p>
-              <div class="font-mono text-[11px] text-text-muted mb-4">
+              <div class="font-mono text-[11px] text-text-muted mb-3">
                 Languages: {recipe.languages.join(', ')}
               </div>
-              <div class="bg-bg border border-border rounded p-3 font-mono text-xs text-text-primary overflow-x-auto mb-4">
+              <div class="bg-bg border border-border rounded px-3 py-2 font-mono text-xs text-text-primary overflow-x-auto mb-4">
                 <code>{recipe.verifyCommand}</code>
               </div>
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-border font-mono text-xs">
-              <a href={`/recipes/${recipe.slug}/`} class="text-text-primary hover:text-accent transition-colors">
+              <a href={`/recipes/${recipe.slug}/`} class="text-text-primary font-medium hover:text-accent transition-colors">
                 Open playbook &rarr;
               </a>
-              <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-text-primary transition-colors">
+              <a href={`/recipes/${recipe.slug}.md`} class="text-accent hover:text-accent-dim transition-colors">
                 Raw .md
               </a>
             </div>

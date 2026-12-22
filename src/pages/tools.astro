@@ -1,8 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormatBar from '../components/FormatBar.astro';
 import { VERIFICATION_TOOLS, TOOL_LANGUAGES } from '../data/tools';
 
 const rungs = [0, 1, 2, 3, 4, 5, 6];
+
+function aiFitBadgeClass(fit: string) {
+  if (fit === 'High') return 'bg-pass-bg text-pass border-pass/30';
+  if (fit === 'Medium') return 'bg-accent-soft text-accent border-accent/25';
+  return 'bg-warn-bg text-warn border-warn/30';
+}
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -30,50 +37,50 @@ const jsonLd = {
   markdownUrl="/tools.md"
   jsonLd={jsonLd}
 >
-  <section class="pt-32 pb-24 px-6">
+  <section class="pt-28 pb-24 px-6">
     <div class="max-w-5xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Reference · Tool Matrix</span>
-        <div class="flex items-center gap-4 font-mono text-xs">
-          <a href="/tools.md" class="text-accent hover:text-text-primary underline underline-offset-2">.md</a>
-          <a href="/tools.json" class="text-accent hover:text-text-primary underline underline-offset-2">/tools.json</a>
-        </div>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6">Software verification tool matrix</h1>
+      <FormatBar
+        docId="SPEC VS-04 · TOOL MATRIX"
+        markdownUrl="/tools.md"
+        jsonUrl="/tools.json"
+        jsonLabel="tools.json"
+      />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">Software verification tool matrix</h1>
       <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-10">
-        Seventeen tools spanning static types through interactive theorem proving. Filter by rung or language, or pull the full list directly from <code class="font-mono text-accent">/tools.json</code>.
+        Seventeen tools spanning static types through interactive theorem proving. Filter by rung or language, or pull the full catalog from <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-sm">/tools.json</code>.
       </p>
 
-      <!-- Progressive filter bar (works gracefully without JS: all cards remain visible) -->
-      <div class="bg-surface border border-border rounded-lg p-4 mb-8 flex flex-col gap-4" id="tool-filters">
-        <div class="flex flex-wrap items-center gap-2">
+      <!-- Progressive filter bar -->
+      <div class="bg-surface border border-border rounded-md p-4 mb-6 flex flex-col gap-3.5" id="tool-filters">
+        <div class="flex flex-wrap items-center gap-1.5">
           <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted mr-2">Rung:</span>
           {rungs.map((r) => (
             <button
               type="button"
               data-filter-rung={r}
               class:list={[
-                'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer',
+                'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer',
                 r === 0
-                  ? 'bg-accent text-bg border-accent font-medium'
-                  : 'bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary',
+                  ? 'bg-accent text-white border-accent font-medium'
+                  : 'bg-bg text-text-secondary border-border hover:border-accent hover:text-accent',
               ]}
             >
               {r === 0 ? 'All' : `Rung ${r}`}
             </button>
           ))}
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
           <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted mr-2">Lang:</span>
           {TOOL_LANGUAGES.map((lang) => (
             <button
               type="button"
               data-filter-lang={lang}
               class:list={[
-                'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer',
+                'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer',
                 lang === 'All'
-                  ? 'bg-accent text-bg border-accent font-medium'
-                  : 'bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary',
+                  ? 'bg-accent text-white border-accent font-medium'
+                  : 'bg-bg text-text-secondary border-border hover:border-accent hover:text-accent',
               ]}
             >
               {lang}
@@ -82,7 +89,7 @@ const jsonLd = {
         </div>
       </div>
 
-      <p id="tool-count" class="font-mono text-xs text-text-muted mb-6">
+      <p id="tool-count" class="font-mono text-xs text-text-muted mb-5 tabular">
         Showing {VERIFICATION_TOOLS.length} of {VERIFICATION_TOOLS.length} tools
       </p>
 
@@ -92,20 +99,22 @@ const jsonLd = {
             data-tool-card
             data-rung={tool.rung}
             data-langs={tool.languages.join('|')}
-            class="bg-surface border border-border rounded-lg p-6 flex flex-col justify-between"
+            class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between"
           >
             <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-start justify-between gap-3 mb-2">
                 <div>
-                  <span class="font-mono text-[11px] text-accent">RUNG {tool.rung} · {tool.category}</span>
-                  <h2 class="font-serif text-2xl text-text-primary mt-0.5">{tool.name}</h2>
+                  <span class="font-mono text-[10px] font-semibold text-accent uppercase tracking-wider">
+                    Rung 0{tool.rung} · {tool.category}
+                  </span>
+                  <h2 class="font-serif text-2xl font-medium text-text-primary mt-0.5">{tool.name}</h2>
                 </div>
-                <span class="font-mono text-[11px] px-2 py-0.5 rounded border border-border text-text-secondary shrink-0">
+                <span class:list={['font-mono text-[10px] font-medium px-2 py-0.5 rounded border shrink-0', aiFitBadgeClass(tool.aiAgentFit)]}>
                   AI fit: {tool.aiAgentFit}
                 </span>
               </div>
 
-              <div class="font-mono text-[11px] text-text-muted mb-4">
+              <div class="font-mono text-[11px] text-text-muted mb-3.5">
                 {tool.languages.join(', ')} · {tool.license} · {tool.maturity}
               </div>
 
@@ -114,18 +123,18 @@ const jsonLd = {
                 <p class="text-text-secondary"><strong class="text-text-primary">Skip when:</strong> {tool.whenToSkip}</p>
               </div>
 
-              <div class="bg-bg border border-border rounded p-3 mb-4 space-y-2 font-mono text-[11px] overflow-x-auto">
+              <div class="bg-bg border border-border rounded p-3 mb-4 space-y-1.5 font-mono text-[11px] overflow-x-auto">
                 <div><span class="text-text-muted">install:</span> <span class="text-text-primary">{tool.installCmd}</span></div>
-                <div><span class="text-text-muted">verify: </span> <span class="text-accent">{tool.verifyCmd}</span></div>
+                <div><span class="text-text-muted">verify: </span> <span class="text-accent-dim font-medium">{tool.verifyCmd}</span></div>
               </div>
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-border text-xs font-mono">
               <a href={tool.url} target="_blank" rel="noopener" class="text-text-secondary hover:text-accent transition-colors">
-                Docs &rarr;
+                Docs ↗
               </a>
               {tool.recipeSlug ? (
-                <a href={`/recipes/${tool.recipeSlug}/`} class="text-accent hover:text-text-primary transition-colors">
+                <a href={`/recipes/${tool.recipeSlug}/`} class="text-accent font-medium hover:text-accent-dim transition-colors">
                   Recipe &rarr;
                 </a>
               ) : (
@@ -153,19 +162,17 @@ const jsonLd = {
       return cardLangs.toLowerCase().includes(lang.toLowerCase());
     }
 
+    const activeBtn =
+      'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer bg-accent text-white border-accent font-medium';
+    const inactiveBtn =
+      'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer bg-bg text-text-secondary border-border hover:border-accent hover:text-accent';
+
     function updateButtons() {
       rungButtons.forEach((btn) => {
-        const val = Number(btn.dataset.filterRung);
-        const on = val === activeRung;
-        btn.className = on
-          ? 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-accent text-bg border-accent font-medium'
-          : 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary';
+        btn.className = Number(btn.dataset.filterRung) === activeRung ? activeBtn : inactiveBtn;
       });
       langButtons.forEach((btn) => {
-        const on = btn.dataset.filterLang === activeLang;
-        btn.className = on
-          ? 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-accent text-bg border-accent font-medium'
-          : 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary';
+        btn.className = btn.dataset.filterLang === activeLang ? activeBtn : inactiveBtn;
       });
     }
 

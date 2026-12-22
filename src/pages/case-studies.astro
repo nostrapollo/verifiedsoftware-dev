@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormatBar from '../components/FormatBar.astro';
 import { CASE_STUDIES } from '../data/caseStudies';
 
 const jsonLd = {
@@ -22,64 +23,65 @@ const jsonLd = {
   markdownUrl="/case-studies.md"
   jsonLd={jsonLd}
 >
-  <section class="pt-32 pb-24 px-6">
-    <div class="max-w-[740px] mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-accent">Case Studies</span>
-        <a href="/case-studies.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
-          Raw Markdown (.md)
-        </a>
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl mb-4">Verified software in production</h1>
-      <p class="text-text-secondary text-lg leading-relaxed mb-16">
+  <section class="pt-28 pb-24 px-6">
+    <div class="max-w-[780px] mx-auto">
+      <FormatBar docId="SPEC VS-06 · CASE STUDIES" markdownUrl="/case-studies.md" />
+
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-4">Verified software in production</h1>
+      <p class="text-text-secondary text-lg leading-relaxed mb-12">
         Real teams layer techniques across the ladder: seeded simulation, differential fuzzing, bounded model checking, and machine-checked proofs.
       </p>
 
-      {CASE_STUDIES.map((study, i) => (
-        <article id={study.id} class:list={[i > 0 && 'mt-16 pt-16 border-t border-border']}>
-          <span class="font-mono text-[11px] uppercase tracking-wider text-accent block mb-2">{study.rungLabel}</span>
-          <div class="flex flex-wrap items-baseline gap-3 mb-1">
-            <h2 class="font-serif text-2xl md:text-3xl">{study.name}</h2>
-            <span class="font-mono text-xs text-text-muted">{study.tool}</span>
-          </div>
-          <p class="text-text-secondary font-mono text-sm mb-6">{study.subtitle}</p>
+      <div class="space-y-12">
+        {CASE_STUDIES.map((study) => (
+          <article id={study.id} class="bg-surface border border-border rounded-md overflow-hidden scroll-mt-24">
+            <div class="bg-surface-alt border-b border-border px-6 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+              <span class="uppercase tracking-wider text-accent font-semibold">{study.rungLabel}</span>
+              <span class="text-text-muted">{study.tool}</span>
+            </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 bg-surface border border-border rounded-lg p-4">
-            {study.stats.map((stat) => (
-              <div class="text-center">
-                <div class="text-text-primary text-sm font-semibold">{stat.value}</div>
-                <div class="text-text-muted text-xs mt-1">{stat.label}</div>
+            <div class="p-6 md:p-7">
+              <h2 class="font-serif text-2xl md:text-3xl font-medium text-text-primary mb-1">{study.name}</h2>
+              <p class="font-mono text-xs text-text-muted mb-5">{study.subtitle}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 border border-border rounded mb-6 divide-y sm:divide-y-0 sm:divide-x divide-border bg-bg">
+                {study.stats.map((stat) => (
+                  <div class="p-3.5 text-center">
+                    <div class="text-text-primary text-sm font-semibold tabular">{stat.value}</div>
+                    <div class="text-text-muted font-mono text-[10px] uppercase tracking-wider mt-1">{stat.label}</div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <div class="space-y-4">
-            {study.paragraphs.map((p) => (
-              <p class="text-text-secondary leading-relaxed">{p}</p>
-            ))}
-          </div>
+              <div class="space-y-3.5 text-sm md:text-base text-text-secondary leading-relaxed">
+                {study.paragraphs.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </div>
 
-          <p class="mt-5 text-sm bg-surface/70 border-l-2 border-accent pl-4 py-2 text-text-primary">
-            <strong>Takeaway:</strong> {study.lesson}
-          </p>
+              <p class="mt-5 text-sm bg-accent-soft border-l-2 border-l-accent pl-4 pr-3 py-2.5 text-text-primary">
+                <strong>Takeaway:</strong> {study.lesson}
+              </p>
 
-          <a
-            href={study.link}
-            target="_blank"
-            rel="noopener"
-            class="inline-block mt-4 text-accent text-sm hover:text-text-primary transition-colors underline underline-offset-2"
-          >
-            {study.link.replace('https://', '').replace('www.', '')} &rarr;
-          </a>
-        </article>
-      ))}
+              <a
+                href={study.link}
+                target="_blank"
+                rel="noopener"
+                class="inline-block mt-4 font-mono text-xs text-accent hover:text-accent-dim transition-colors underline underline-offset-4"
+              >
+                {study.link.replace('https://', '').replace('www.', '')} ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
 
-      <div class="mt-16 pt-8 border-t border-border">
-        <h2 class="font-serif text-2xl mb-4">Put it into practice</h2>
-        <div class="flex flex-wrap gap-5 text-sm">
-          <a href="/learn/verification-ladder/" class="text-accent hover:text-text-primary underline underline-offset-2">6-Rung Verification Ladder &rarr;</a>
-          <a href="/recipes/" class="text-accent hover:text-text-primary underline underline-offset-2">Copy-Paste Recipes &rarr;</a>
-          <a href="/resources/" class="text-accent hover:text-text-primary underline underline-offset-2">Resources &rarr;</a>
+      <div class="mt-14 pt-6 border-t border-border">
+        <h2 class="font-serif text-2xl font-medium mb-4 qed">Put it into practice</h2>
+        <div class="flex flex-wrap gap-5 text-sm font-mono">
+          <a href="/learn/verification-ladder/" class="text-accent hover:text-accent-dim underline underline-offset-4">6-Rung Ladder &rarr;</a>
+          <a href="/recipes/" class="text-accent hover:text-accent-dim underline underline-offset-4">Recipes &rarr;</a>
+          <a href="/resources/" class="text-accent hover:text-accent-dim underline underline-offset-4">Resources &rarr;</a>
         </div>
       </div>
     </div>

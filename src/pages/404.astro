@@ -6,20 +6,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title="404 — Page Not Found — Verified Software"
   description="The requested page does not exist on verifiedsoftware.dev."
 >
-  <section class="pt-36 pb-28 px-6">
-    <div class="max-w-xl mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block">404 · Not Found</span>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6">Route not found</h1>
-      <p class="text-text-secondary leading-relaxed mb-8">
-        That path does not exist on verifiedsoftware.dev. Start from one of the core guides below, or point an agent at <code class="font-mono text-accent">/llms.txt</code>.
+  <section class="pt-32 pb-28 px-6">
+    <div class="max-w-xl mx-auto bg-surface border border-border border-l-2 border-l-fail rounded-md p-8">
+      <span class="font-mono text-xs uppercase tracking-widest text-fail font-semibold mb-3 block">404 · Not Found</span>
+      <h1 class="font-serif text-4xl font-medium mb-4">Route not found</h1>
+      <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-7">
+        That path does not exist on verifiedsoftware.dev. Start from one of the core guides below, or point an agent at <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-xs">/llms.txt</code>.
       </p>
-      <div class="flex flex-wrap gap-4 font-mono text-sm">
-        <a href="/" class="text-accent underline underline-offset-2 hover:text-text-primary">Home</a>
-        <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-2 hover:text-text-primary">Verification Ladder</a>
-        <a href="/workflows/" class="text-accent underline underline-offset-2 hover:text-text-primary">Workflows</a>
-        <a href="/tools/" class="text-accent underline underline-offset-2 hover:text-text-primary">Tools</a>
-        <a href="/recipes/" class="text-accent underline underline-offset-2 hover:text-text-primary">Recipes</a>
-        <a href="/llms.txt" class="text-accent underline underline-offset-2 hover:text-text-primary">/llms.txt</a>
+      <div class="flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Home</a>
+        <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Verification Ladder</a>
+        <a href="/workflows/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Workflows</a>
+        <a href="/tools/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Tools</a>
+        <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Recipes</a>
+        <a href="/llms.txt" class="text-accent underline underline-offset-4 hover:text-accent-dim">/llms.txt</a>
       </div>
     </div>
   </section>

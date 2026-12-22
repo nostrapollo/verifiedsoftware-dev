@@ -1,17 +1,19 @@
 ---
 ---
 
-<div class="bg-surface border border-border rounded-lg p-6 my-8 overflow-x-auto fade-up">
-  <div class="flex items-center gap-2 mb-4">
-    <span class="w-2 h-2 rounded-full bg-accent pulse-dot"></span>
-    <span class="font-mono text-xs text-accent uppercase tracking-wider">Proof Verified</span>
+<div class="bg-surface border border-border border-l-2 border-l-accent rounded-md overflow-hidden my-8 fade-up">
+  <div class="bg-surface-alt border-b border-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <span class="font-mono text-[11px] uppercase tracking-wider text-text-primary font-medium">Theorem · Lean 4</span>
+    <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-pass-bg text-pass border border-pass/30">
+      VERIFIED □
+    </span>
   </div>
-  <pre class="text-sm leading-relaxed font-mono"><code><span class="text-green-400">theorem</span> <span class="text-text-primary">zlib_decompressSingle_compress</span>
-    (<span class="text-blue-400">data</span> : <span class="text-blue-400">ByteArray</span>) (<span class="text-blue-400">level</span> : <span class="text-blue-400">UInt8</span>)
-    (<span class="text-blue-400">hsize</span> : <span class="text-text-secondary">data.size < 1024 * 1024 * 1024</span>) :
-    <span class="text-blue-400">ZlibDecode</span>.<span class="text-text-primary">decompressSingle</span>
-      (<span class="text-blue-400">ZlibEncode</span>.<span class="text-text-primary">compress</span> data level) = .<span class="text-green-400">ok</span> data</code></pre>
-  <p class="text-text-muted text-xs mt-4">
-    AI agent converted production C code (zlib) to Lean with machine-checked proofs. Minimal human guidance. No specialized model.
+  <pre class="p-5 text-sm leading-relaxed font-mono overflow-x-auto text-text-primary"><code><span class="text-accent font-semibold">theorem</span> <span class="font-medium">zlib_decompressSingle_compress</span>
+    (<span class="text-text-secondary">data</span> : <span class="text-accent-dim">ByteArray</span>) (<span class="text-text-secondary">level</span> : <span class="text-accent-dim">UInt8</span>)
+    (<span class="text-text-secondary">hsize</span> : <span class="text-text-muted">data.size &lt; 1024 * 1024 * 1024</span>) :
+    <span class="text-accent-dim">ZlibDecode</span>.decompressSingle
+      (<span class="text-accent-dim">ZlibEncode</span>.compress data level) = .<span class="text-pass font-semibold">ok</span> data</code></pre>
+  <p class="bg-bg border-t border-border px-4 py-3 text-text-secondary text-xs leading-relaxed">
+    AI agent converted production C compression code (zlib) to Lean 4 with machine-checked round-trip proofs.
   </p>
 </div>

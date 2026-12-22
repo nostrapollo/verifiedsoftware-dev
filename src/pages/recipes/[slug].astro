@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_RECIPES, type VerificationRecipe } from '../../data/recipes';
 
 export function getStaticPaths() {
@@ -37,31 +38,37 @@ const jsonLd = {
   markdownUrl={markdownUrl}
   jsonLd={jsonLd}
 >
-  <article class="pt-32 pb-24 px-6">
+  <article class="pt-28 pb-24 px-6">
     <div class="max-w-[780px] mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <a href="/recipes/" class="font-mono text-xs text-text-muted hover:text-accent transition-colors">
+      <FormatBar
+        docId={`RECIPE 0${recipe.rung} · ${recipe.languages.join(' / ').toUpperCase()}`}
+        markdownUrl={markdownUrl}
+        jsonUrl="/recipes.json"
+        jsonLabel="recipes.json"
+      />
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 font-mono text-xs">
+        <a href="/recipes/" class="text-text-muted hover:text-accent transition-colors">
           &larr; All Recipes
         </a>
-        <div class="flex items-center gap-3 font-mono text-xs">
-          <span class="text-accent">{recipe.rungLabel}</span>
-          <span class="text-text-muted">·</span>
-          <span class="text-text-muted">{recipe.timeToFirstCheck}</span>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/20 font-medium">{recipe.rungLabel}</span>
+          <span class="text-text-muted tabular">{recipe.timeToFirstCheck}</span>
         </div>
       </div>
 
-      <h1 class="font-serif text-4xl md:text-5xl leading-tight mb-4">{recipe.title}</h1>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium leading-[1.1] tracking-tight mb-4">{recipe.title}</h1>
       <p class="text-text-secondary text-lg leading-relaxed mb-8">{recipe.summary}</p>
 
       <!-- Agent fetch bar -->
-      <div class="bg-surface border border-border rounded-lg p-4 mb-12 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-accent">Agent Fetch</span>
-          <a href={markdownUrl} class="font-mono text-xs text-accent underline underline-offset-2 hover:text-text-primary">
-            Open raw Markdown ({markdownUrl})
+      <div class="bg-surface border border-border rounded-md overflow-hidden mb-10">
+        <div class="bg-surface-alt border-b border-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+          <span class="uppercase tracking-wider text-text-primary font-semibold">Agent Fetch Command</span>
+          <a href={markdownUrl} class="text-accent underline underline-offset-2 hover:text-accent-dim">
+            {markdownUrl}
           </a>
         </div>
-        <pre class="font-mono text-xs text-text-primary overflow-x-auto"><code>curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/{recipe.slug}</code></pre>
+        <pre class="px-4 py-3 font-mono text-xs text-text-primary overflow-x-auto"><code>curl -H "Accept: text/markdown" https://verifiedsoftware.dev/recipes/{recipe.slug}</code></pre>
       </div>
 
       <div class="prose max-w-none">
@@ -81,7 +88,7 @@ const jsonLd = {
 
         <h2>Code examples</h2>
         {recipe.codeExamples.map((ex) => (
-          <div class="mb-8">
+          <div class="mb-7">
             <h3>{ex.label}</h3>
             <pre><code class={`language-${ex.language}`}>{ex.code}</code></pre>
           </div>
@@ -89,14 +96,21 @@ const jsonLd = {
 
         <h2>Prompt template for coding agents</h2>
         <pre><code class="language-text">{recipe.agentPromptTemplate}</code></pre>
+      </div>
 
-        <h2>Anti-cheat checks</h2>
-        <ul>
+      <!-- Highlighted anti-cheat block -->
+      <div class="mt-10 bg-fail-bg/70 border border-fail/25 border-l-2 border-l-fail rounded-md p-6">
+        <h2 class="font-mono text-xs uppercase tracking-widest text-fail font-semibold mb-3">
+          Anti-Cheat Checks (Audit Before Merging)
+        </h2>
+        <ul class="list-disc list-inside space-y-2 text-sm text-text-primary leading-relaxed">
           {recipe.antiCheatChecks.map((check) => (
             <li>{check}</li>
           ))}
         </ul>
+      </div>
 
+      <div class="prose max-w-none mt-8">
         <h2>Next steps</h2>
         <ul>
           {recipe.nextSteps.map((step) => (
@@ -105,10 +119,13 @@ const jsonLd = {
         </ul>
       </div>
 
-      <div class="mt-14 pt-8 border-t border-border flex flex-wrap gap-6 text-sm">
-        <a href="/recipes/" class="text-accent underline underline-offset-2 hover:text-text-primary">&larr; Browse all recipes</a>
-        <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-2 hover:text-text-primary">Verification Ladder &rarr;</a>
-        <a href="/workflows/" class="text-accent underline underline-offset-2 hover:text-text-primary">AI Workflows &rarr;</a>
+      <div class="mt-12 pt-6 border-t border-border flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+        <div class="flex flex-wrap gap-5">
+          <a href="/recipes/" class="text-accent underline underline-offset-4 hover:text-accent-dim">&larr; All recipes</a>
+          <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Ladder &rarr;</a>
+          <a href="/workflows/" class="text-accent underline underline-offset-4 hover:text-accent-dim">Workflows &rarr;</a>
+        </div>
+        <span class="text-text-muted qed">Q.E.D.</span>
       </div>
     </div>
   </article>

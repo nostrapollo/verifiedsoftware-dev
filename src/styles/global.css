@@ -1,20 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
 
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0a0a0b;
-  --color-surface: #111113;
-  --color-surface-alt: #161618;
-  --color-border: #222225;
-  --color-text-primary: #e8e6e1;
-  --color-text-secondary: #9a9890;
-  --color-text-muted: #6b6a63;
-  --color-accent: #c4f042;
-  --color-accent-dim: #8aaa2e;
-  --font-serif: 'Instrument Serif', serif;
-  --font-sans: 'Source Sans 3', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --color-bg: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1efe9;
+  --color-border: #dddad2;
+  --color-border-strong: #bab5a8;
+  --color-text-primary: #141517;
+  --color-text-secondary: #4a4d52;
+  --color-text-muted: #74787f;
+  --color-accent: #1d4ed8;
+  --color-accent-dim: #1e40af;
+  --color-accent-soft: #eff4ff;
+  --color-pass: #15803d;
+  --color-pass-bg: #ecfdf3;
+  --color-fail: #b91c1c;
+  --color-fail-bg: #fef2f2;
+  --color-warn: #b45309;
+  --color-warn-bg: #fffbeb;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -25,30 +37,35 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Grain overlay */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.qed::after {
+  content: ' □';
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* Subtle engineering drafting grid for hero background */
+.spec-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 21, 23, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 21, 23, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 /* Progressive scroll animations: content stays visible without JS */
 html.js-motion .fade-up:not(.visible) {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(12px);
 }
 
 .fade-up {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -64,57 +81,73 @@ html.js-motion .fade-up:not(.visible) {
   }
 }
 
-/* Pulsing dot */
+/* Pulsing indicator */
 @keyframes pulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  50% { opacity: 0.45; }
 }
 
 .pulse-dot {
-  animation: pulse 2s ease-in-out infinite;
+  animation: pulse 2.2s ease-in-out infinite;
 }
 
-/* Prose styles for guides and blog posts */
+/* Prose styles for archival light readability */
 .prose {
   max-width: 720px;
-  line-height: 1.75;
+  line-height: 1.72;
+  color: var(--color-text-secondary);
 }
 
 .prose h2 {
   font-family: var(--font-serif);
-  font-size: 1.85rem;
+  font-size: 1.9rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   margin-top: 2.75rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-text-primary);
 }
 
 .prose h3 {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  margin-top: 2rem;
-  margin-bottom: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.85rem;
+  margin-bottom: 0.6rem;
   color: var(--color-text-primary);
 }
 
 .prose p {
-  margin-bottom: 1.35rem;
-  color: var(--color-text-secondary);
+  margin-bottom: 1.25rem;
+  color: #3a3d42;
 }
 
 .prose a {
   color: var(--color-accent);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: rgba(29, 78, 216, 0.35);
+  text-underline-offset: 3px;
 }
 
 .prose a:hover {
-  color: var(--color-text-primary);
+  color: var(--color-accent-dim);
+  text-decoration-color: var(--color-accent-dim);
 }
 
 .prose ul, .prose ol {
   margin-bottom: 1.35rem;
-  padding-left: 1.5rem;
-  color: var(--color-text-secondary);
+  padding-left: 1.4rem;
+  color: #3a3d42;
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
 }
 
 .prose li {
@@ -123,7 +156,8 @@ html.js-motion .fade-up:not(.visible) {
 
 .prose blockquote {
   border-left: 2px solid var(--color-accent);
-  padding-left: 1.25rem;
+  background: var(--color-surface);
+  padding: 0.9rem 1.25rem;
   margin: 1.75rem 0;
   color: var(--color-text-secondary);
   font-style: italic;
@@ -131,26 +165,28 @@ html.js-motion .fade-up:not(.visible) {
 
 .prose code {
   font-family: var(--font-mono);
-  font-size: 0.85em;
-  background: var(--color-surface);
-  padding: 0.12rem 0.35rem;
+  font-size: 0.84em;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  padding: 0.1rem 0.32rem;
   border-radius: 3px;
-  color: var(--color-accent);
+  color: var(--color-accent-dim);
 }
 
 .prose pre {
-  background: var(--color-surface) !important;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 1.25rem;
+  border-radius: 6px;
+  padding: 1.15rem 1.25rem;
   margin: 1.5rem 0;
   overflow-x: auto;
 }
 
 .prose pre code {
   background: none;
+  border: none;
   padding: 0;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   line-height: 1.65;
   color: var(--color-text-primary);
 }
@@ -162,51 +198,67 @@ html.js-motion .fade-up:not(.visible) {
 
 .prose dl {
   margin-bottom: 1.5rem;
+  border-top: 1px solid var(--color-border);
 }
 
 .prose dt {
   font-family: var(--font-mono);
-  font-size: 0.875rem;
-  color: var(--color-accent);
-  margin-top: 1.5rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  padding-top: 1.1rem;
   margin-bottom: 0.25rem;
 }
 
 .prose dd {
-  color: var(--color-text-secondary);
-  margin-bottom: 1rem;
+  color: #3a3d42;
+  padding-bottom: 1.1rem;
   padding-left: 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .prose table {
   width: 100%;
   border-collapse: collapse;
   margin: 1.5rem 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   display: block;
   overflow-x: auto;
 }
 
 .prose th,
 .prose td {
-  border: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
   padding: 0.65rem 0.85rem;
   text-align: left;
   vertical-align: top;
 }
 
+.prose th:last-child,
+.prose td:last-child {
+  border-right: none;
+}
+
+.prose tr:last-child td {
+  border-bottom: none;
+}
+
 .prose th {
-  background: var(--color-surface);
+  background: var(--color-surface-alt);
   color: var(--color-text-primary);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .prose td {
-  color: var(--color-text-secondary);
+  color: #3a3d42;
 }
 
 .prose hr {

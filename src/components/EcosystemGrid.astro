@@ -2,55 +2,62 @@
 const projects = [
   {
     name: 'Lean FRO',
-    description: 'Core platform, 12+ years development, 8,000+ GitHub repos. The foundation of the verified software ecosystem.',
+    description: 'Core platform, 12+ years development, 8,000+ GitHub repos. Foundation of the modern Lean 4 verification stack.',
     link: 'https://lean-lang.org',
   },
   {
     name: 'LeanDojo / DeepSeek-Prover',
-    description: 'AI-driven theorem proving in Lean. DeepSeek-Prover-V2 hits 88.9% on MiniF2F-test. LeanAgent automates proof generation.',
+    description: 'AI theorem proving in Lean. DeepSeek-Prover-V2 hits 88.9% on MiniF2F-test. LeanAgent automates proof search.',
     link: 'https://leandojo.org',
   },
   {
     name: 'AWS Cedar',
-    description: 'Verified authorization policy engine. Production-grade, formally verified access control at scale.',
+    description: 'Verified authorization policy engine combining Lean 4 proofs, SMT solvers, and differential testing at scale.',
     link: 'https://www.cedarpolicy.com',
   },
   {
     name: 'Microsoft SymCrypt',
-    description: 'Verifying core cryptographic library in Lean. Machine-checked proofs for the crypto that powers Azure.',
+    description: 'Core cryptographic library for Windows and Azure, progressively verified with machine-checked Lean 4 proofs.',
     link: 'https://github.com/microsoft/SymCrypt',
   },
   {
     name: 'Leanstral / Mistral',
-    description: 'First open-source Lean 4 code agent. 120B params, 6B active. Outperforms models 6× its size on FLTEval at 92× lower cost. Apache 2.0.',
+    description: 'Open-source Apache 2.0 Lean 4 code agent (120B total, 6B active params) with MCP support for lean-lsp-mcp.',
     link: 'https://mistral.ai/news/leanstral',
   },
   {
     name: 'Veil / NUS',
-    description: 'Distributed protocol verification in Lean. Found bugs missed by two prior verification tools.',
+    description: 'Distributed protocol verification in Lean 4. Caught subtle bugs missed by two prior verification tools.',
     link: 'https://github.com/verse-lab/veil',
   },
 ];
 ---
 
-<section id="ecosystem" class="py-24 px-6">
-  <div class="max-w-4xl mx-auto">
-    <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block fade-up">02 — The Ecosystem</span>
-    <h2 class="font-serif text-3xl md:text-4xl mb-4 fade-up">Who's building the verified stack</h2>
-    <p class="text-text-secondary mb-12 max-w-2xl fade-up">
-      From research labs to production infrastructure, the ecosystem is broader than most practitioners realize.
-    </p>
+<section id="ecosystem" class="py-20 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="mb-10 fade-up">
+      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-2.5 block">06 / Ecosystem</span>
+      <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight mb-3">Who builds the verified stack</h2>
+      <p class="text-text-secondary max-w-2xl text-sm md:text-base">
+        Production systems, open-weight proof agents, and core libraries shipping verification tooling today.
+      </p>
+    </div>
 
-    <div class="grid md:grid-cols-2 gap-4">
-      {projects.map(project => (
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {projects.map((project) => (
         <a
           href={project.link}
           target="_blank"
           rel="noopener"
-          class="block bg-surface border border-border rounded-lg p-6 hover:border-accent/30 transition-colors fade-up"
+          class="group block bg-surface border border-border rounded-md p-5 hover:border-accent transition-colors fade-up"
         >
-          <h3 class="font-sans font-semibold text-text-primary mb-2">{project.name}</h3>
-          <p class="text-text-secondary text-sm leading-relaxed">{project.description}</p>
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <h3 class="font-sans font-semibold text-text-primary group-hover:text-accent transition-colors text-sm">
+              {project.name}
+            </h3>
+            <span class="font-mono text-xs text-text-muted group-hover:text-accent transition-colors">↗</span>
+          </div>
+          <p class="text-text-secondary text-xs md:text-sm leading-relaxed">{project.description}</p>
         </a>
       ))}
     </div>

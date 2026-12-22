@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import FormatBar from '../components/FormatBar.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 
 interface Props {
@@ -51,37 +52,44 @@ const jsonLd = {
   markdownUrl={markdownUrl}
   jsonLd={jsonLd}
 >
-  <article class="pt-32 pb-20 px-6">
-    <header class="max-w-[720px] mx-auto mb-12">
-      <div class="flex flex-wrap items-center gap-3 mb-6">
-        {tags.map((tag) => (
-          <span class="font-mono text-xs uppercase tracking-wider text-accent">{tag}</span>
-        ))}
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl leading-tight mb-6">{title}</h1>
-      <div class="flex flex-wrap items-center gap-4 text-text-secondary text-sm">
-        <time datetime={isoDate}>{formattedDate}</time>
-        <span class="text-text-muted">|</span>
-        <span>{author}</span>
-        <span class="text-text-muted">|</span>
-        <span>{readingTime} min read</span>
-        <span class="text-text-muted">|</span>
-        <a
-          href={markdownUrl}
-          class="font-mono text-xs text-accent hover:text-text-primary transition-colors underline underline-offset-2"
-        >
-          Raw Markdown (.md)
-        </a>
-      </div>
-    </header>
+  <article class="pt-28 pb-20 px-6">
+    <div class="max-w-[740px] mx-auto">
+      <FormatBar docId={`DOC BLOG · ${isoDate}`} markdownUrl={markdownUrl} />
 
-    <div class="prose max-w-[720px] mx-auto">
-      <slot />
+      <header class="mb-10 pb-8 border-b border-border">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          {tags.map((tag) => (
+            <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-surface-alt border border-border text-text-secondary">
+              {tag}
+            </span>
+          ))}
+        </div>
+        <h1 class="font-serif text-4xl md:text-5xl font-medium leading-[1.1] tracking-tight mb-5 text-text-primary">
+          {title}
+        </h1>
+        <p class="text-text-secondary text-lg leading-relaxed mb-5">{description}</p>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-text-muted">
+          <time datetime={isoDate}>{formattedDate}</time>
+          <span>·</span>
+          <span>{author}</span>
+          <span>·</span>
+          <span>{readingTime} min read</span>
+        </div>
+      </header>
+
+      <div class="prose max-w-none">
+        <slot />
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-border flex items-center justify-between font-mono text-xs text-text-muted">
+        <a href="/blog/" class="hover:text-accent transition-colors">&larr; All essays</a>
+        <span class="qed">END</span>
+      </div>
     </div>
   </article>
 
-  <section class="border-t border-border">
-    <div class="max-w-[720px] mx-auto px-6 py-16">
+  <section class="bg-surface border-t border-border">
+    <div class="max-w-[740px] mx-auto px-6 py-16">
       <NewsletterSignup compact={true} />
     </div>
   </section>
