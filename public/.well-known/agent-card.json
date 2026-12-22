@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Verified Software",
+  "description": "Practical software verification handbook for engineers and AI coding agents. Covers the 6-rung Verification Ladder (types, property-based testing, fuzzing, model checking, SMT/bounded proofs, Lean 4). Serves HTML, raw .md mirrors, Accept: text/markdown content negotiation, llms.txt, tools.json, recipes.json, and site.json.",
+  "url": "https://verifiedsoftware.dev",
+  "version": "2.0.0",
+  "capabilities": {
+    "markdownContentNegotiation": true,
+    "llmsTxt": true,
+    "llmsFullTxt": true,
+    "toolsJson": true,
+    "recipesJson": true,
+    "structuredManifest": true,
+    "rss": true
+  },
+  "endpoints": {
+    "llmsTxt": "https://verifiedsoftware.dev/llms.txt",
+    "llmsFullTxt": "https://verifiedsoftware.dev/llms-full.txt",
+    "siteManifest": "https://verifiedsoftware.dev/site.json",
+    "toolsJson": "https://verifiedsoftware.dev/tools.json",
+    "recipesJson": "https://verifiedsoftware.dev/recipes.json",
+    "rss": "https://verifiedsoftware.dev/rss.xml",
+    "sitemap": "https://verifiedsoftware.dev/sitemap-index.xml"
+  },
+  "contentSignal": {
+    "aiTrain": true,
+    "aiInput": true,
+    "search": true
+  }
+}

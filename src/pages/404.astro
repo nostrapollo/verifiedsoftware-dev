@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Page Not Found — Verified Software"
+  description="The requested page does not exist on verifiedsoftware.dev."
+>
+  <section class="pt-36 pb-28 px-6">
+    <div class="max-w-xl mx-auto">
+      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block">404 · Not Found</span>
+      <h1 class="font-serif text-4xl md:text-5xl mb-6">Route not found</h1>
+      <p class="text-text-secondary leading-relaxed mb-8">
+        That path does not exist on verifiedsoftware.dev. Start from one of the core guides below, or point an agent at <code class="font-mono text-accent">/llms.txt</code>.
+      </p>
+      <div class="flex flex-wrap gap-4 font-mono text-sm">
+        <a href="/" class="text-accent underline underline-offset-2 hover:text-text-primary">Home</a>
+        <a href="/learn/verification-ladder/" class="text-accent underline underline-offset-2 hover:text-text-primary">Verification Ladder</a>
+        <a href="/workflows/" class="text-accent underline underline-offset-2 hover:text-text-primary">Workflows</a>
+        <a href="/tools/" class="text-accent underline underline-offset-2 hover:text-text-primary">Tools</a>
+        <a href="/recipes/" class="text-accent underline underline-offset-2 hover:text-text-primary">Recipes</a>
+        <a href="/llms.txt" class="text-accent underline underline-offset-2 hover:text-text-primary">/llms.txt</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

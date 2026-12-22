@@ -4,25 +4,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="About — Verified Software"
-  description="About verifiedsoftware.dev: a practitioner-oriented resource tracking the convergence of AI and formal verification."
+  description="About verifiedsoftware.dev: an independent practitioner resource on software verification in the age of AI, built for engineers and coding agents."
+  markdownUrl="/about.md"
 >
   <section class="pt-32 pb-24 px-6">
     <div class="max-w-[700px] mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block fade-up">About</span>
-      <h1 class="font-serif text-4xl md:text-5xl mb-10 fade-up">What this is</h1>
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <span class="font-mono text-xs uppercase tracking-widest text-accent">About</span>
+        <a href="/about.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
+          Raw Markdown (.md)
+        </a>
+      </div>
+      <h1 class="font-serif text-4xl md:text-5xl mb-10">What this is</h1>
 
-      <div class="space-y-6 text-text-secondary leading-relaxed fade-up">
+      <div class="space-y-6 text-text-secondary leading-relaxed">
         <p>
-          <strong class="text-text-primary">Verified Software</strong> is a practitioner-oriented resource tracking the convergence of AI and formal verification. We cover the tools, techniques, and teams building software that is mathematically proven correct — not just tested.
+          <strong class="text-text-primary">Verified Software</strong> is an independent handbook for applying software verification in the age of AI. Formal methods used to mean spending person-years proving a microkernel in Isabelle. Most teams skipped it. We cover the practical on-ramp: strict types, property-based testing, fuzzing, and state-machine model checking, all the way up to Kani, Dafny, and Lean 4.
         </p>
         <p>
-          The verified software movement is accelerating, but information is scattered across academic papers, Zulip channels, and social media threads. We consolidate the signal: new research, production deployments, ecosystem developments, and practical guidance for engineering teams evaluating formal methods.
+          AI writes code faster than humans can read diffs. Engineers need deterministic checkers that reject broken outputs and prevent agents from overfitting to their own tests.
         </p>
         <p>
-          This site is for CTOs, engineering leads, security engineers, and anyone building software where correctness matters. Whether you're running a fintech platform, maintaining critical infrastructure, or just curious about where the industry is headed — we aim to be the most useful source on what's happening and what it means.
+          Every guide, recipe, and tool record is generated from one typed data layer. Humans read static HTML. Answer engines and coding agents consume the exact same facts through <a href="/llms.txt" class="text-accent underline underline-offset-2">/llms.txt</a>, <a href="/site.json" class="text-accent underline underline-offset-2">/site.json</a>, <a href="/tools.json" class="text-accent underline underline-offset-2">/tools.json</a>, <a href="/recipes.json" class="text-accent underline underline-offset-2">/recipes.json</a>, raw <code class="font-mono text-accent">.md</code> mirrors, and <code class="font-mono text-accent">Accept: text/markdown</code> content negotiation.
         </p>
         <p>
-          This is an independent publication, not affiliated with any vendor, research lab, or tool provider. We cover the ecosystem as we see it.
+          This publication has no vendor affiliation. Tools appear based on production utility, honest limits, and how cleanly they plug into engineering and AI coding loops.
         </p>
       </div>
     </div>

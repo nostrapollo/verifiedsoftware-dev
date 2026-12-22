@@ -1,72 +1,36 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const categories = [
-  {
-    title: 'Getting Started with Lean 4',
-    resources: [
-      { name: 'Theorem Proving in Lean 4', description: 'The official textbook. Covers logic, tactics, and dependent types from scratch.', link: 'https://lean-lang.org/theorem_proving_in_lean4/' },
-      { name: 'Functional Programming in Lean', description: 'David Christiansen\'s guide to Lean as a programming language, not just a proof assistant.', link: 'https://lean-lang.org/functional_programming_in_lean/' },
-      { name: 'Mathematics in Lean', description: 'Tutorial on formalizing mathematics using Lean and Mathlib. Best for math-inclined learners.', link: 'https://leanprover-community.github.io/mathematics_in_lean/' },
-      { name: 'The Mechanics of Proof', description: 'Heather Macbeth\'s undergraduate-level textbook teaching proof techniques through Lean 4.', link: 'https://hrmacbeth.github.io/math2001/' },
-      { name: 'Lean 4 Web Playground', description: 'Try Lean in your browser. No installation needed.', link: 'https://live.lean-lang.org/' },
-    ],
-  },
-  {
-    title: 'Courses',
-    resources: [
-      { name: 'Proving TCS and Math Theorems in Lean — UC Berkeley, Spring 2026', description: 'Graduate-level course on formalizing theoretical computer science results in Lean 4.', link: 'https://ucb-lean-course-sp26.github.io/' },
-      { name: 'The Hitchhiker\'s Guide to Logical Verification', description: 'Lecture notes from the ETH Zurich formal verification course. Comprehensive and free.', link: 'https://raw.githubusercontent.com/blanchette/logical_verification_2023/main/hitchhikers_guide.pdf' },
-    ],
-  },
-  {
-    title: 'Key Articles',
-    resources: [
-      { name: 'AI Will Make Formal Verification Mainstream — Martin Kleppmann', description: 'The clearest argument for why AI changes the economics of verification. December 2025.', link: 'https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html' },
-      { name: 'Lean 4: How the Theorem Prover Works — VentureBeat', description: 'Accessible overview of why Lean 4 is becoming the competitive edge in AI systems.', link: 'https://venturebeat.com/ai/lean4-how-the-theorem-prover-works-and-why-its-the-new-competitive-edge-in' },
-      { name: 'Formal Verification, Casually Explained — Andrew Helwer', description: 'Gentle introduction to formal verification concepts for software engineers.', link: 'https://medium.com/@ahelwer/formal-verification-casually-explained-3fb4fef2e69a' },
-      { name: 'Formally Verified Software in the Real World — CACM', description: 'Survey of verified software deployed in production, including seL4 and CompCert.', link: 'https://cacm.acm.org/research/formally-verified-software-in-the-real-world/' },
-    ],
-  },
-  {
-    title: 'Tools & Infrastructure',
-    resources: [
-      { name: 'Lean 4', description: 'The proof assistant and programming language. Start here.', link: 'https://lean-lang.org' },
-      { name: 'Mathlib', description: 'Community math library for Lean 4. 210K+ formalized theorems and growing.', link: 'https://leanprover-community.github.io/mathlib4_docs/' },
-      { name: 'LeanDojo', description: 'Infrastructure for AI-driven theorem proving. Datasets, benchmarks, and tools for training proof agents.', link: 'https://leandojo.org' },
-      { name: 'Leanstral', description: 'Mistral\'s open-source Lean 4 code agent. 6B active params, Apache 2.0.', link: 'https://mistral.ai/news/leanstral' },
-      { name: 'DeepSeek-Prover-V2', description: 'Open-weight theorem prover. 88.9% on MiniF2F-test. Available in 7B and 671B sizes.', link: 'https://github.com/deepseek-ai/DeepSeek-Prover-V2' },
-      { name: 'AWS Cedar', description: 'Formally verified authorization policy engine. Open-source, production-grade.', link: 'https://www.cedarpolicy.com' },
-    ],
-  },
-  {
-    title: 'Communities',
-    resources: [
-      { name: 'Lean Zulip', description: 'Primary community chat. Active, welcoming, and where core developers hang out.', link: 'https://leanprover.zulipchat.com/' },
-      { name: 'Mathlib Documentation', description: 'Full API docs for the Lean math library. Essential reference for formalization.', link: 'https://leanprover-community.github.io/mathlib4_docs/' },
-      { name: 'Lean Community Website', description: 'Community hub with guides, teaching resources, and contribution workflows.', link: 'https://leanprover-community.github.io/' },
-    ],
-  },
-];
+import { RESOURCE_CATEGORIES } from '../data/resources';
 ---
 
 <BaseLayout
-  title="Resources — Learn Formal Verification"
-  description="Curated books, courses, tools, and communities for learning formal verification and Lean 4."
+  title="Resources — Learn Practical Software Verification"
+  description="Curated books, docs, papers, tools, and communities across property testing, fuzzing, TLA+/Quint, Kani, Dafny, and Lean 4."
+  markdownUrl="/resources.md"
 >
   <section class="pt-32 pb-24 px-6">
     <div class="max-w-4xl mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block fade-up">Resources</span>
-      <h1 class="font-serif text-4xl md:text-5xl mb-4 fade-up">Learn formal verification</h1>
-      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-16 fade-up">
-        Curated resources for practitioners exploring verified software. Books, courses, tools, and communities — organized by where you are in the journey.
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <span class="font-mono text-xs uppercase tracking-widest text-accent">Resources</span>
+        <a href="/resources.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
+          Raw Markdown (.md)
+        </a>
+      </div>
+      <h1 class="font-serif text-4xl md:text-5xl mb-4">Learn software verification</h1>
+      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-16">
+        Curated books, docs, tools, and articles organized across all six rungs of the verification ladder.
       </p>
 
-      {categories.map(category => (
-        <div class="mb-16 fade-up">
-          <h2 class="font-serif text-2xl mb-6">{category.title}</h2>
+      {RESOURCE_CATEGORIES.map((category) => (
+        <div class="mb-16">
+          <div class="flex items-baseline justify-between gap-4 mb-6">
+            <h2 class="font-serif text-2xl">{category.title}</h2>
+            {category.rung && (
+              <span class="font-mono text-xs text-accent shrink-0">{category.rung}</span>
+            )}
+          </div>
           <div class="grid md:grid-cols-2 gap-4">
-            {category.resources.map(resource => (
+            {category.resources.map((resource) => (
               <a
                 href={resource.link}
                 target="_blank"
@@ -81,9 +45,9 @@ const categories = [
         </div>
       ))}
 
-      <div class="mt-8 pt-8 border-t border-border fade-up">
+      <div class="mt-8 pt-8 border-t border-border">
         <p class="text-text-secondary text-sm">
-          Know a resource that should be here? <a href="mailto:brendan@verifiedsoftware.dev" class="text-accent hover:text-text-primary transition-colors underline underline-offset-2">Let us know</a>.
+          Know a resource that should be here? <a href="mailto:brendan@verifiedsoftware.dev" class="text-accent hover:text-text-primary transition-colors underline underline-offset-2">Send it over</a>.
         </p>
       </div>
     </div>

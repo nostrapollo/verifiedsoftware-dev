@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { VERIFICATION_TOOLS, TOOL_LANGUAGES } from '../data/tools';
+
+const rungs = [0, 1, 2, 3, 4, 5, 6];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Software Verification Tool Matrix',
+  description: '17 practical software verification tools ranked across the 6-rung Verification Ladder.',
+  numberOfItems: VERIFICATION_TOOLS.length,
+  itemListElement: VERIFICATION_TOOLS.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'SoftwareApplication',
+      name: tool.name,
+      applicationCategory: tool.category,
+      url: tool.url,
+      description: tool.whenToUse,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Verification Tool Matrix — Verified Software"
+  description="Compare 17 verification tools across all 6 rungs with install commands, verify commands, AI-agent fit, and when to skip each tool."
+  markdownUrl="/tools.md"
+  jsonLd={jsonLd}
+>
+  <section class="pt-32 pb-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <span class="font-mono text-xs uppercase tracking-widest text-accent">Reference · Tool Matrix</span>
+        <div class="flex items-center gap-4 font-mono text-xs">
+          <a href="/tools.md" class="text-accent hover:text-text-primary underline underline-offset-2">.md</a>
+          <a href="/tools.json" class="text-accent hover:text-text-primary underline underline-offset-2">/tools.json</a>
+        </div>
+      </div>
+      <h1 class="font-serif text-4xl md:text-5xl mb-6">Software verification tool matrix</h1>
+      <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-10">
+        Seventeen tools spanning static types through interactive theorem proving. Filter by rung or language, or pull the full list directly from <code class="font-mono text-accent">/tools.json</code>.
+      </p>
+
+      <!-- Progressive filter bar (works gracefully without JS: all cards remain visible) -->
+      <div class="bg-surface border border-border rounded-lg p-4 mb-8 flex flex-col gap-4" id="tool-filters">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted mr-2">Rung:</span>
+          {rungs.map((r) => (
+            <button
+              type="button"
+              data-filter-rung={r}
+              class:list={[
+                'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer',
+                r === 0
+                  ? 'bg-accent text-bg border-accent font-medium'
+                  : 'bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary',
+              ]}
+            >
+              {r === 0 ? 'All' : `Rung ${r}`}
+            </button>
+          ))}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted mr-2">Lang:</span>
+          {TOOL_LANGUAGES.map((lang) => (
+            <button
+              type="button"
+              data-filter-lang={lang}
+              class:list={[
+                'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer',
+                lang === 'All'
+                  ? 'bg-accent text-bg border-accent font-medium'
+                  : 'bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary',
+              ]}
+            >
+              {lang}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p id="tool-count" class="font-mono text-xs text-text-muted mb-6">
+        Showing {VERIFICATION_TOOLS.length} of {VERIFICATION_TOOLS.length} tools
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-4" id="tool-grid">
+        {VERIFICATION_TOOLS.map((tool) => (
+          <article
+            data-tool-card
+            data-rung={tool.rung}
+            data-langs={tool.languages.join('|')}
+            class="bg-surface border border-border rounded-lg p-6 flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <span class="font-mono text-[11px] text-accent">RUNG {tool.rung} · {tool.category}</span>
+                  <h2 class="font-serif text-2xl text-text-primary mt-0.5">{tool.name}</h2>
+                </div>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded border border-border text-text-secondary shrink-0">
+                  AI fit: {tool.aiAgentFit}
+                </span>
+              </div>
+
+              <div class="font-mono text-[11px] text-text-muted mb-4">
+                {tool.languages.join(', ')} · {tool.license} · {tool.maturity}
+              </div>
+
+              <div class="space-y-2 text-sm leading-relaxed mb-4">
+                <p class="text-text-secondary"><strong class="text-text-primary">Use when:</strong> {tool.whenToUse}</p>
+                <p class="text-text-secondary"><strong class="text-text-primary">Skip when:</strong> {tool.whenToSkip}</p>
+              </div>
+
+              <div class="bg-bg border border-border rounded p-3 mb-4 space-y-2 font-mono text-[11px] overflow-x-auto">
+                <div><span class="text-text-muted">install:</span> <span class="text-text-primary">{tool.installCmd}</span></div>
+                <div><span class="text-text-muted">verify: </span> <span class="text-accent">{tool.verifyCmd}</span></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-border text-xs font-mono">
+              <a href={tool.url} target="_blank" rel="noopener" class="text-text-secondary hover:text-accent transition-colors">
+                Docs &rarr;
+              </a>
+              {tool.recipeSlug ? (
+                <a href={`/recipes/${tool.recipeSlug}/`} class="text-accent hover:text-text-primary transition-colors">
+                  Recipe &rarr;
+                </a>
+              ) : (
+                <span class="text-text-muted">{tool.mcpOrCli}</span>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let activeRung = 0;
+    let activeLang = 'All';
+
+    const rungButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter-rung]');
+    const langButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter-lang]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-tool-card]');
+    const countEl = document.getElementById('tool-count');
+
+    function matchesLang(cardLangs: string, lang: string) {
+      if (lang === 'All') return true;
+      if (lang === 'C/C++') return cardLangs.includes('C') || cardLangs.includes('C++') || cardLangs.includes('C/C++');
+      return cardLangs.toLowerCase().includes(lang.toLowerCase());
+    }
+
+    function updateButtons() {
+      rungButtons.forEach((btn) => {
+        const val = Number(btn.dataset.filterRung);
+        const on = val === activeRung;
+        btn.className = on
+          ? 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-accent text-bg border-accent font-medium'
+          : 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary';
+      });
+      langButtons.forEach((btn) => {
+        const on = btn.dataset.filterLang === activeLang;
+        btn.className = on
+          ? 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-accent text-bg border-accent font-medium'
+          : 'font-mono text-xs px-3 py-1 rounded border transition-colors cursor-pointer bg-bg text-text-secondary border-border hover:border-accent/40 hover:text-text-primary';
+      });
+    }
+
+    function applyFilters() {
+      let visible = 0;
+      cards.forEach((card) => {
+        const rung = Number(card.dataset.rung);
+        const langs = card.dataset.langs || '';
+        const show = (activeRung === 0 || rung === activeRung) && matchesLang(langs, activeLang);
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      if (countEl) {
+        countEl.textContent = `Showing ${visible} of ${cards.length} tools`;
+      }
+    }
+
+    rungButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeRung = Number(btn.dataset.filterRung);
+        updateButtons();
+        applyFilters();
+      });
+    });
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLang = btn.dataset.filterLang || 'All';
+        updateButtons();
+        applyFilters();
+      });
+    });
+  </script>
+</BaseLayout>

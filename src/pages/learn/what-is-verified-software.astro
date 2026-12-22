@@ -1,87 +1,111 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { VERIFICATION_GLOSSARY, VERIFICATION_FAQS } from '../../data/glossary';
 
 const proofAssistants = [
   {
     name: 'Lean 4',
-    description: 'General-purpose language and proof assistant. Dominant in practice with 210K+ formalized theorems in Mathlib. AI tools like Leanstral and DeepSeek-Prover target it directly.',
+    description: 'General-purpose language and proof assistant with 210K+ formalized theorems in Mathlib. AI models like Leanstral and DeepSeek-Prover-V2 target it directly.',
     link: 'https://lean-lang.org',
   },
   {
-    name: 'Coq / Rocq',
-    description: 'Mature proof assistant used to verify the CompCert C compiler. Recently rebranded to Rocq. Strong in program verification and extraction.',
-    link: 'https://coq.inria.fr',
+    name: 'Rocq (Coq)',
+    description: 'Mature proof assistant used to verify the CompCert C compiler and Fiat-Crypto. Strong extraction to OCaml and Haskell.',
+    link: 'https://rocq-prover.org',
   },
   {
-    name: 'Isabelle',
-    description: 'Used for the landmark seL4 microkernel verification. Powerful automation via sledgehammer tactic. Widely used in academic research.',
+    name: 'Isabelle/HOL',
+    description: 'Used for the landmark seL4 microkernel verification. Strong automation via sledgehammer tactics.',
     link: 'https://isabelle.in.tum.de',
   },
   {
-    name: 'Agda',
-    description: 'Dependently typed language closely related to Haskell. Focuses on constructive mathematics and type-driven development.',
-    link: 'https://wiki.portal.chalmers.se/agda',
+    name: 'Verus',
+    description: 'Deductive verifier integrated into Rust syntax for proving unbounded properties on high-performance systems code.',
+    link: 'https://verus-lang.github.io/verus/guide/',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    name: 'Software Verification Glossary',
+    url: 'https://verifiedsoftware.dev/learn/what-is-verified-software/',
+    hasDefinedTerm: VERIFICATION_GLOSSARY.map((g) => ({
+      '@type': 'DefinedTerm',
+      name: g.term,
+      description: g.definition,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: VERIFICATION_FAQS.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
   },
 ];
 ---
 
 <BaseLayout
   title="What is Verified Software? — A Practitioner's Guide"
-  description="Understand formal verification: how it works, why it matters, the tools involved, and why AI is making it mainstream."
+  description="Understand software verification across the full spectrum: testing, property-based testing, fuzzing, model checking, SMT, and formal proofs."
+  markdownUrl="/learn/what-is-verified-software.md"
+  jsonLd={jsonLd}
 >
   <section class="pt-32 pb-24 px-6">
-    <div class="max-w-[700px] mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-4 block fade-up">Learn</span>
-      <h1 class="font-serif text-4xl md:text-5xl mb-6 fade-up">What is verified software?</h1>
-      <p class="text-text-secondary text-lg leading-relaxed mb-12 fade-up">
-        Software that has been mathematically proven correct — not just tested. This guide explains what that means, how it works, and why it's becoming practical.
+    <div class="max-w-[720px] mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <span class="font-mono text-xs uppercase tracking-widest text-accent">Learn · Primer</span>
+        <a href="/learn/what-is-verified-software.md" class="font-mono text-xs text-accent hover:text-text-primary underline underline-offset-2">
+          Raw Markdown (.md)
+        </a>
+      </div>
+      <h1 class="font-serif text-4xl md:text-5xl mb-6">What is verified software?</h1>
+      <p class="text-text-secondary text-lg leading-relaxed mb-12">
+        Software checked by deterministic tools that rule out whole classes of bugs. Mathematical proof sits at the top of the ladder, while everyday teams start with types, property tests, fuzzers, and model checkers.
       </p>
 
-      <div class="prose fade-up">
-        <h2>Testing vs. proof</h2>
+      <div class="prose">
+        <h2>Testing vs. verification</h2>
         <p>
-          Testing checks that software works for specific inputs. You write a test that says <code>add(2, 3) == 5</code>, run it, and confirm it passes. But you haven't checked <code>add(2147483647, 1)</code>, or any of the other billions of possible inputs. Testing shows the presence of bugs, never their absence.
+          Example-based testing checks specific inputs you thought to write down. A test asserting <code>add(2, 3) == 5</code> passes without checking <code>add(2147483647, 1)</code> or millions of other corner cases. Testing shows bugs exist; stronger verification methods narrow or eliminate entire classes of bugs.
         </p>
         <p>
-          Formal verification takes a different approach. Instead of checking examples, you write a mathematical statement — a <strong>theorem</strong> — that describes what the software should do for <em>all</em> inputs. Then a computer checks that the proof holds. If it does, you have a guarantee that covers every possible case.
-        </p>
-        <p>
-          Consider Heartbleed, the OpenSSL vulnerability that exposed sensitive data across the internet for over two years. The bug was a missing bounds check — the code read past the end of a buffer. Standard testing missed it because the bug only triggered under specific conditions. A formal specification of the buffer's access bounds would have made this class of bug impossible.
+          Consider Heartbleed, the OpenSSL bug that exposed memory across the internet for two years. A missing bounds check let reads walk past a buffer. Standard unit tests missed it. Fuzzing, bounded model checking, or formal bounds proofs catch that bug class immediately.
         </p>
 
-        <h2>How formal verification works</h2>
-        <p>
-          The process has three parts:
-        </p>
+        <h2>How verification works in 3 steps</h2>
         <ol>
-          <li><strong>Specification</strong> — You write a precise mathematical description of what the software should do. For a sorting function, the specification says: the output is a permutation of the input, and every element is less than or equal to the next.</li>
-          <li><strong>Implementation</strong> — You write the actual code, often in the same language as the specification (like Lean 4) or in a target language (like C) that gets modeled formally.</li>
-          <li><strong>Proof</strong> — You construct a proof that the implementation satisfies the specification. A <strong>proof assistant</strong> mechanically checks every step. No human judgment is required for the checking — either the proof is valid or it isn't.</li>
+          <li><strong>Specification:</strong> Describe what the software must do. Depending on the rung, that contract is a Zod schema, a Hypothesis round-trip property, a Quint safety invariant, or a Lean 4 theorem.</li>
+          <li><strong>Implementation:</strong> Write the production code in your normal language (or a verification-aware language like Dafny or Lean 4).</li>
+          <li><strong>Check:</strong> Run a deterministic checker (compiler, fuzzer, TLC, Kani, Z3, or Lean kernel) that either emits a concrete counterexample or accepts the check.</li>
         </ol>
+
+        <h2>Start practical before going formal</h2>
         <p>
-          Think of it as type systems taken to their logical extreme. A type system proves simple properties (this variable is an integer, not a string). Formal verification proves arbitrary properties (this function never returns a negative number, this protocol never deadlocks, this compiler preserves program semantics).
+          Treating verification as Lean 4 or nothing scares off teams who need relief today. See the <a href="/learn/verification-ladder/">6-Rung Verification Ladder</a> for the full progression from strict types (Rung 1) through interactive theorem proving (Rung 6).
         </p>
 
-        <h2>Two approaches</h2>
+        <h2>Why AI changes the economics</h2>
         <p>
-          Formal verification splits into two major families:
+          Verifying the seL4 microkernel (8,700 lines of C) took 20 person-years and 200,000 lines of Isabelle proof code. Most companies could never pay that ratio.
         </p>
         <p>
-          <strong>Model checking</strong> exhaustively explores every possible state a system can reach. It's automated — you describe the system and the property, and the tool checks all states. The downside: it can only handle finite state spaces, so it works best for hardware and protocols with bounded behavior.
-        </p>
-        <p>
-          <strong>Theorem proving</strong> constructs a mathematical proof that a property holds for all inputs. It can handle infinite state spaces and arbitrary complexity, but it requires human guidance (or increasingly, AI guidance) to build the proof. This is the approach used by Lean, Coq, and Isabelle.
+          AI shifts both sides of the bill. Agents generate code faster than humans can inspect diffs, pushing up the value of automated checks. At the same time, coding and proof agents (<a href="https://mistral.ai/news/leanstral">Leanstral</a>, <a href="https://github.com/deepseek-ai/DeepSeek-Prover-V2">DeepSeek-Prover-V2</a>) drive down the cost of writing property tests, state models, and machine-checked proofs. Checkers ignore persuasion: either the property holds or it fails with a counterexample.
         </p>
       </div>
 
-      <h2 class="font-serif text-2xl md:text-3xl mt-16 mb-8 fade-up">Proof assistants: the tools</h2>
+      <h2 class="font-serif text-2xl md:text-3xl mt-16 mb-8">Proof assistants at Rung 6</h2>
       <div class="grid md:grid-cols-2 gap-4 mb-16">
-        {proofAssistants.map(tool => (
+        {proofAssistants.map((tool) => (
           <a
             href={tool.link}
             target="_blank"
             rel="noopener"
-            class="block bg-surface border border-border rounded-lg p-6 hover:border-accent/30 transition-colors fade-up"
+            class="block bg-surface border border-border rounded-lg p-6 hover:border-accent/30 transition-colors"
           >
             <h3 class="font-sans font-semibold text-text-primary mb-2">{tool.name}</h3>
             <p class="text-text-secondary text-sm leading-relaxed">{tool.description}</p>
@@ -89,67 +113,25 @@ const proofAssistants = [
         ))}
       </div>
 
-      <div class="prose fade-up">
-        <p>
-          <strong>Why Lean 4 is winning:</strong> Unlike older proof assistants designed primarily for mathematicians, Lean 4 is a real programming language — you can write executable code and prove properties about it in the same file. Its Mathlib library contains over 210,000 formalized theorems, making it the largest single repository of machine-checked mathematics. Crucially, AI models like Leanstral and DeepSeek-Prover can read and write Lean, which means the cost of building proofs is dropping fast.
-        </p>
-
-        <h2>Key terms</h2>
+      <div class="prose">
+        <h2>Core glossary</h2>
       </div>
-
-      <dl class="prose fade-up">
-        <dt>Theorem</dt>
-        <dd>A mathematical statement about a program's behavior that can be mechanically checked. Example: "for all inputs x and y, <code>sort(x ++ y)</code> equals <code>sort(y ++ x)</code>."</dd>
-
-        <dt>Proof</dt>
-        <dd>A formal argument that a theorem holds. In proof assistants, proofs are programs — if they compile, they're correct.</dd>
-
-        <dt>Specification</dt>
-        <dd>A precise description of what a program should do, written in formal logic. The "contract" that the implementation must satisfy.</dd>
-
-        <dt>Invariant</dt>
-        <dd>A property that always holds at a certain point in a program. Example: "the balance is never negative" or "the list is always sorted."</dd>
-
-        <dt>Tactic</dt>
-        <dd>A proof step in an interactive proof assistant. Tactics transform the current proof goal into simpler sub-goals until all are resolved.</dd>
-
-        <dt>Dependent types</dt>
-        <dd>Types that depend on values. A vector of length <code>n</code> is a dependent type — the type itself encodes that the length is exactly <code>n</code>, not just "some number."</dd>
-
-        <dt>Soundness</dt>
-        <dd>A proof system is sound if it only proves true statements. If the proof checker accepts your proof, the theorem is actually true.</dd>
-
-        <dt>Model checking</dt>
-        <dd>Automated exhaustive exploration of every reachable state. Works well for finite systems like hardware or bounded protocols.</dd>
-
-        <dt>Theorem proving</dt>
-        <dd>Constructing a mathematical proof that a property holds universally. More powerful than model checking but requires guidance to build the proof.</dd>
+      <dl class="prose">
+        {VERIFICATION_GLOSSARY.map((entry) => (
+          <>
+            <dt>{entry.term}</dt>
+            <dd>{entry.definition}</dd>
+          </>
+        ))}
       </dl>
 
-      <div class="prose mt-8 fade-up">
-        <h2>Why now: the AI catalyst</h2>
-        <p>
-          Formal verification has existed for decades. What's changed is the economics.
-        </p>
-        <p>
-          Verifying the seL4 microkernel — 8,700 lines of C — required 20 person-years of effort and 200,000 lines of proof code. That's roughly 23 lines of proof for every line of implementation. At that cost, verification was reserved for microkernels, flight controllers, and cryptographic libraries.
-        </p>
-        <p>
-          AI is changing two things simultaneously. First, it's generating code faster than humans can review it — 41% of all code is now AI-generated, rising to 70–90% at leading AI labs. This makes formal verification more necessary. Second, AI can now generate proofs. Models like <a href="https://mistral.ai/news/leanstral">Leanstral</a> and <a href="https://github.com/deepseek-ai/DeepSeek-Prover-V2">DeepSeek-Prover-V2</a> write Lean 4 proofs at a fraction of the cost of human proof engineers.
-        </p>
-        <p>
-          Proof checkers are uniquely suited for AI output. Unlike code review, where a human must judge correctness, a proof checker automatically rejects invalid proofs. It doesn't matter if the AI "hallucinated" — the proof either checks or it doesn't.
-        </p>
-        <p>
-          The cost of verification is dropping from person-years to dollars. The question is no longer <em>can</em> we verify software, but <em>what</em> gets verified first.
-        </p>
-      </div>
-
-      <div class="mt-16 pt-8 border-t border-border fade-up">
+      <div class="mt-16 pt-8 border-t border-border">
         <h2 class="font-serif text-2xl mb-4">Keep going</h2>
-        <div class="flex flex-col sm:flex-row gap-4">
-          <a href="/case-studies/" class="text-accent hover:text-text-primary transition-colors underline underline-offset-2">See verified software in production &rarr;</a>
-          <a href="/resources/" class="text-accent hover:text-text-primary transition-colors underline underline-offset-2">Browse learning resources &rarr;</a>
+        <div class="flex flex-wrap gap-5 text-sm">
+          <a href="/learn/verification-ladder/" class="text-accent hover:text-text-primary underline underline-offset-2">6-Rung Verification Ladder &rarr;</a>
+          <a href="/workflows/" class="text-accent hover:text-text-primary underline underline-offset-2">AI + Verification Workflows &rarr;</a>
+          <a href="/case-studies/" class="text-accent hover:text-text-primary underline underline-offset-2">Case Studies &rarr;</a>
+          <a href="/recipes/" class="text-accent hover:text-text-primary underline underline-offset-2">Recipes &rarr;</a>
         </div>
       </div>
     </div>

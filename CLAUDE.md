@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-verifiedsoftware.dev — a content-driven landing page and newsletter about formally verified software. Built with Astro 5, Tailwind CSS 4, and deployed to Cloudflare Pages with a D1 database for subscriber storage.
+verifiedsoftware.dev — a practical software verification handbook and newsletter built for both engineers and AI coding agents. Covers the 6-rung Verification Ladder (static types, property-based testing, fuzzing, model checking, SMT/bounded verification, and interactive theorem proving). Built with Astro 5, Tailwind CSS 4, and deployed to Cloudflare Pages with D1.
 
 ## Commands
 
@@ -15,49 +15,33 @@ npm run build        # Production build to dist/
 npm run preview      # Preview production build locally
 ```
 
-No test framework is configured. No linter is configured.
-
-## Deployment
-
-- Push to `main` triggers GitHub Actions (`.github/workflows/deploy.yml`)
-- Uses `wrangler pages deploy` via `cloudflare/wrangler-action@v3`
-- Requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub secrets
-
 ## Architecture
 
-**Static site (Astro)** with one serverless function:
+Single-source-of-truth data layer in `src/data/` drives HTML pages, `.md` mirrors, `/llms.txt`, `/llms-full.txt`, `/site.json`, `/tools.json`, `/recipes.json`, `/rss.xml`, and Schema.org JSON-LD:
 
-- `src/pages/` — Astro pages (index, about, subscribe, blog/index, blog/[...slug])
-- `src/layouts/` — `BaseLayout.astro` (shell with SEO/OG/analytics) and `BlogPost.astro`
-- `src/components/` — Astro components (Nav, Footer, NewsletterSignup, StatStrip, ProofBlock, EcosystemGrid, Roadmap)
-- `src/styles/global.css` — Design system (colors, typography, animations via CSS custom properties)
-- `src/content/blog/` — Markdown blog posts (content collection)
-- `src/content.config.ts` — Blog schema: title, description, date, author, tags, draft
-- `functions/api/subscribe.js` — Cloudflare Pages Function: email subscription endpoint storing to D1, with CORS origin check, rate limiting, and email validation
+- `src/data/ladder.ts` — 6-rung Verification Ladder + language-by-rung decision matrix
+- `src/data/tools.ts` — 17-tool structured verification matrix (install/verify commands, AI-agent fit, when to use/skip)
+- `src/data/workflows.ts` — 4 AI coding + verification loops + anti-reward-hacking checklist
+- `src/data/recipes.ts` — 6 runnable playbooks with code examples, agent prompt templates, and anti-cheat checks
+- `src/data/caseStudies.ts` — Production case studies (FoundationDB/TigerBeetle, AWS Cedar, Firecracker/Kani, seL4, CompCert, SymCrypt, Veil)
+- `src/data/glossary.ts` — FAQ items (`FAQPage` JSON-LD) and glossary definitions (`DefinedTermSet` JSON-LD)
+- `src/data/resources.ts` — Curated resources across all 6 rungs
+- `src/data/pages-md.ts` — Pure TypeScript Markdown renderers for every core route and recipe
 
-**Cloudflare D1** (`wrangler.toml`): Database binding `DB` for `verifiedsoftware-subscribers`. Tables: `subscribers` (email, subscribed_at), `rate_limits` (ip, ts).
+### Pages & Endpoints
 
-**Tailwind CSS 4**: Configured via Vite plugin in `astro.config.mjs` (not PostCSS).
+- HTML routes: `/`, `/learn/verification-ladder/`, `/learn/what-is-verified-software/`, `/workflows/`, `/tools/`, `/recipes/`, `/recipes/<slug>/`, `/case-studies/`, `/resources/`, `/blog/`, `/blog/<slug>/`, `/about/`, `/subscribe/`, `/404.html`
+- Agent & AEO endpoints: `/llms.txt`, `/llms-full.txt`, `/site.json`, `/tools.json`, `/recipes.json`, `/rss.xml`, `/.well-known/agent-card.json`, `/robots.txt`, and `*.md` mirrors for every core route, recipe, and blog post
+- Note (Astro 5 content collections): `src/content.config.ts` uses `glob()`, so blog entries expose `post.id` (not `post.slug`).
 
-## Blog Posts
+### Cloudflare Pages Functions & D1
 
-Create `src/content/blog/<slug>.md` with frontmatter:
-```yaml
----
-title: "Post Title"
-description: "Description"
-date: 2026-03-15
-author: "Brendan"
-tags: ["verification", "lean"]
-draft: false
----
-```
+- `functions/api/subscribe.js` — Email subscription endpoint storing to D1 (`subscribers`, `rate_limits`)
+- `functions/_middleware.ts` — Canonical `www` 301 redirect, `Accept: text/markdown` content negotiation, `Link` discovery headers, `X-Content-Signal` header, and optional fail-open D1 `pageviews` hit logging (classifies `ai-bot`, `search-bot`, `bot`, `human` + `format`)
+- `migrations/0001_pageviews.sql` — DDL for private `pageviews` table (never expose publicly)
 
-Set `draft: true` to exclude from production.
+## Deployment Notes
 
-## Key Details
-
-- The README references Buttondown for newsletter, but the subscribe function was migrated to use Cloudflare D1 directly — no external API keys needed
-- `.env.example` confirms no external API keys are required
-- Analytics: Plausible (cookieless), loaded in BaseLayout.astro
-- `.fade-up` CSS class + IntersectionObserver in BaseLayout provides scroll-triggered animations
+- Push to `main` triggers GitHub Actions (`.github/workflows/deploy.yml`).
+- Never bind production D1 to preview deployments.
+- Ensure Cloudflare zone `verifiedsoftware.dev` has Managed `robots.txt` / AI-bot blocking disabled so `public/robots.txt` serves `Allow: /` and `Content-Signal: ai-train=yes, ai-input=yes, search=yes`.

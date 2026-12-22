@@ -7,10 +7,40 @@ interface Props {
   title: string;
   description: string;
   ogType?: string;
+  ogImage?: string;
+  markdownUrl?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { title, description, ogType = 'website' } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const {
+  title,
+  description,
+  ogType = 'website',
+  ogImage = '/og.png',
+  markdownUrl,
+  jsonLd,
+} = Astro.props;
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://verifiedsoftware.dev';
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
+const ogImageURL = new URL(ogImage, siteOrigin).toString();
+const fullMarkdownURL = markdownUrl ? new URL(markdownUrl, siteOrigin).toString() : null;
+
+const defaultWebSiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Verified Software',
+  url: `${siteOrigin}/`,
+  description:
+    'Practical guide to software verification in the age of AI, from static types and property-based testing to fuzzing, TLA+, Kani, Dafny, and Lean 4.',
+  inLanguage: 'en',
+};
+
+const jsonLdBlocks = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [defaultWebSiteLd, ...jsonLd]
+    : [defaultWebSiteLd, jsonLd]
+  : [defaultWebSiteLd];
 ---
 
 <!DOCTYPE html>
@@ -28,30 +58,61 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description} />
   <meta property="og:type" content={ogType} />
   <meta property="og:url" content={canonicalURL} />
+  <meta property="og:image" content={ogImageURL} />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageURL} />
+
+  <!-- Machine-readable discovery -->
+  <link rel="alternate" type="application/rss+xml" title="Verified Software RSS" href="/rss.xml" />
+  <link rel="describedby" type="application/json" href="/site.json" />
+  {fullMarkdownURL && (
+    <link rel="alternate" type="text/markdown" href={fullMarkdownURL} />
+  )}
+
+  {jsonLdBlocks.map((block) => (
+    <script type="application/ld+json" set:html={JSON.stringify(block)} />
+  ))}
+
+  <script is:inline>
+    if ('IntersectionObserver' in window) {
+      document.documentElement.classList.add('js-motion');
+    }
+  </script>
 
   <script defer data-domain="verifiedsoftware.dev" src="https://plausible.io/js/script.js"></script>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen flex flex-col">
   <Nav />
-  <main>
+  <main class="flex-1">
     <slot />
   </main>
   <Footer />
 
   <script>
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    const els = document.querySelectorAll('.fade-up');
+    if ('IntersectionObserver' in window && els.length > 0) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: '0px 0px 40px 0px' }
+      );
+      els.forEach((el) => observer.observe(el));
+      // Fail-open safeguard so nothing stays hidden on fast scrolls or short viewports
+      setTimeout(() => {
+        els.forEach((el) => el.classList.add('visible'));
+      }, 900);
+    } else {
+      els.forEach((el) => el.classList.add('visible'));
+    }
   </script>
 </body>
 </html>

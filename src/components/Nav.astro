@@ -1,39 +1,56 @@
 ---
 const links = [
-  { label: 'Learn', href: '/learn/what-is-verified-software/' },
+  { label: 'Ladder', href: '/learn/verification-ladder/' },
+  { label: 'Workflows', href: '/workflows/' },
+  { label: 'Tools', href: '/tools/' },
+  { label: 'Recipes', href: '/recipes/' },
   { label: 'Case Studies', href: '/case-studies/' },
-  { label: 'Resources', href: '/resources/' },
   { label: 'Blog', href: '/blog/' },
-  { label: 'About', href: '/about/' },
 ];
 ---
 
-<nav class="fixed top-0 left-0 right-0 z-50 bg-bg/80 backdrop-blur-md border-b border-border">
+<nav class="fixed top-0 left-0 right-0 z-50 bg-bg/85 backdrop-blur-md border-b border-border">
   <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
     <a href="/" class="font-mono text-accent text-sm tracking-wide hover:text-text-primary transition-colors">
       verifiedsoftware.dev
     </a>
 
-    <div class="hidden md:flex items-center gap-8">
-      {links.map(link => (
-        <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">{link.label}</a>
+    <div class="hidden md:flex items-center gap-6">
+      {links.map((link) => (
+        <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">
+          {link.label}
+        </a>
       ))}
-      <a href="/subscribe/" class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors">Subscribe</a>
+      <a
+        href="/subscribe/"
+        class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
+      >
+        Subscribe
+      </a>
     </div>
 
     <div class="md:hidden flex items-center gap-4">
       <details class="relative">
         <summary class="text-sm text-text-secondary cursor-pointer list-none flex items-center gap-1 hover:text-text-primary transition-colors">
           Menu
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </summary>
         <div class="absolute right-0 top-10 bg-surface border border-border rounded-lg p-4 flex flex-col gap-3 min-w-[180px] shadow-lg">
-          {links.map(link => (
-            <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">{link.label}</a>
+          {links.map((link) => (
+            <a href={link.href} class="text-sm text-text-secondary hover:text-text-primary transition-colors">
+              {link.label}
+            </a>
           ))}
+          <a href="/resources/" class="text-sm text-text-secondary hover:text-text-primary transition-colors">Resources</a>
+          <a href="/about/" class="text-sm text-text-secondary hover:text-text-primary transition-colors">About</a>
         </div>
       </details>
-      <a href="/subscribe/" class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors">Subscribe</a>
+      <a
+        href="/subscribe/"
+        class="text-sm bg-accent text-bg px-4 py-1.5 rounded font-medium hover:bg-accent-dim transition-colors"
+      >
+        Subscribe
+      </a>
     </div>
   </div>
 </nav>
