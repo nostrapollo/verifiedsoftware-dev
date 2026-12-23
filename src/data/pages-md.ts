@@ -7,6 +7,8 @@ import { VERIFICATION_FAQS, VERIFICATION_GLOSSARY } from './glossary';
 import { RESOURCE_CATEGORIES } from './resources';
 
 export const SITE_ORIGIN = 'https://verifiedsoftware.dev';
+export const SITE_PUBLISHED = '2026-03-04';
+export const SITE_MODIFIED = '2026-12-23';
 
 export interface MarkdownPageDoc {
   slug: string;

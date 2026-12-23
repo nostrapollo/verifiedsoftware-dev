@@ -2,34 +2,52 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FormatBar from '../components/FormatBar.astro';
 import { VERIFICATION_TOOLS, TOOL_LANGUAGES } from '../data/tools';
+import { SITE_PUBLISHED, SITE_MODIFIED } from '../data/pages-md';
 
 const rungs = [0, 1, 2, 3, 4, 5, 6];
 
 function aiFitBadgeClass(fit: string) {
-  if (fit === 'High') return 'bg-pass-bg text-pass border-pass/30';
-  if (fit === 'Medium') return 'bg-accent-soft text-accent border-accent/25';
-  return 'bg-warn-bg text-warn border-warn/30';
+  if (fit === 'High') return 'tm-badge tm-fit-high';
+  if (fit === 'Medium') return 'tm-badge tm-fit-med';
+  return 'tm-badge tm-fit-low';
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  name: 'Software Verification Tool Matrix',
-  description: '17 practical software verification tools ranked across the 6-rung Verification Ladder.',
-  numberOfItems: VERIFICATION_TOOLS.length,
-  itemListElement: VERIFICATION_TOOLS.map((tool, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    item: {
-      '@type': 'SoftwareApplication',
-      name: tool.name,
-      applicationCategory: tool.category,
-      programmingLanguage: tool.languages,
-      url: tool.url,
-      description: tool.whenToUse,
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Software Verification Tool Matrix',
+    description: '17 practical software verification tools ranked across the 6-rung Verification Ladder.',
+    datePublished: SITE_PUBLISHED,
+    dateModified: SITE_MODIFIED,
+    author: {
+      '@type': 'Organization',
+      name: 'Verified Software',
+      url: 'https://verifiedsoftware.dev/',
     },
-  })),
-};
+    numberOfItems: VERIFICATION_TOOLS.length,
+    itemListElement: VERIFICATION_TOOLS.map((tool, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'SoftwareApplication',
+        name: tool.name,
+        applicationCategory: tool.category,
+        programmingLanguage: tool.languages,
+        url: tool.url,
+        description: tool.whenToUse,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://verifiedsoftware.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://verifiedsoftware.dev/tools/' },
+    ],
+  },
+];
 ---
 
 <BaseLayout
@@ -49,40 +67,30 @@ const jsonLd = {
 
       <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-5">Software verification tool matrix</h1>
       <p class="text-text-secondary text-lg leading-relaxed max-w-2xl mb-10">
-        Seventeen tools spanning static types through interactive theorem proving. Filter by rung or language, or pull the full catalog from <code class="font-mono text-accent-dim bg-surface-alt border border-border px-1.5 py-0.5 rounded text-sm">/tools.json</code>.
+        Seventeen tools spanning static types through interactive theorem proving. Filter by rung or language, or pull the full catalog from <code class="tm-inline-code">/tools.json</code>.
       </p>
 
       <!-- Progressive filter bar -->
-      <div class="bg-surface border border-border rounded-md p-4 mb-6 flex flex-col gap-3.5" id="tool-filters">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted mr-2">Rung:</span>
+      <div class="tm-filters" id="tool-filters">
+        <div class="tm-filter-row">
+          <span class="tm-filter-label">Rung:</span>
           {rungs.map((r) => (
             <button
               type="button"
               data-filter-rung={r}
-              class:list={[
-                'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer',
-                r === 0
-                  ? 'bg-accent text-white border-accent font-medium'
-                  : 'bg-bg text-text-secondary border-border hover:border-accent hover:text-accent',
-              ]}
+              class={r === 0 ? 'tm-btn is-active' : 'tm-btn'}
             >
               {r === 0 ? 'All' : `Rung ${r}`}
             </button>
           ))}
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-text-muted mr-2">Lang:</span>
+        <div class="tm-filter-row">
+          <span class="tm-filter-label">Lang:</span>
           {TOOL_LANGUAGES.map((lang) => (
             <button
               type="button"
               data-filter-lang={lang}
-              class:list={[
-                'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer',
-                lang === 'All'
-                  ? 'bg-accent text-white border-accent font-medium'
-                  : 'bg-bg text-text-secondary border-border hover:border-accent hover:text-accent',
-              ]}
+              class={lang === 'All' ? 'tm-btn is-active' : 'tm-btn'}
             >
               {lang}
             </button>
@@ -90,56 +98,50 @@ const jsonLd = {
         </div>
       </div>
 
-      <p id="tool-count" class="font-mono text-xs text-text-muted mb-5 tabular">
+      <p id="tool-count" class="tm-count">
         Showing {VERIFICATION_TOOLS.length} of {VERIFICATION_TOOLS.length} tools
       </p>
 
-      <div class="grid md:grid-cols-2 gap-4" id="tool-grid">
+      <div class="tm-grid" id="tool-grid">
         {VERIFICATION_TOOLS.map((tool) => (
           <article
             data-tool-card
             data-rung={tool.rung}
             data-langs={tool.languages.join('|')}
-            class="bg-surface border border-border rounded-md p-5 flex flex-col justify-between"
+            class="tm-card"
           >
             <div>
-              <div class="flex items-start justify-between gap-3 mb-2">
+              <div class="tm-card-head">
                 <div>
-                  <span class="font-mono text-[10px] font-semibold text-accent uppercase tracking-wider">
-                    Rung 0{tool.rung} · {tool.category}
-                  </span>
-                  <h2 class="font-serif text-2xl font-medium text-text-primary mt-0.5">{tool.name}</h2>
+                  <span class="tm-kicker">Rung 0{tool.rung} · {tool.category}</span>
+                  <h2 class="tm-title">{tool.name}</h2>
                 </div>
-                <span class:list={['font-mono text-[10px] font-medium px-2 py-0.5 rounded border shrink-0', aiFitBadgeClass(tool.aiAgentFit)]}>
+                <span class={aiFitBadgeClass(tool.aiAgentFit)}>
                   AI fit: {tool.aiAgentFit}
                 </span>
               </div>
 
-              <div class="font-mono text-[11px] text-text-muted mb-3.5">
+              <div class="tm-meta">
                 {tool.languages.join(', ')} · {tool.license} · {tool.maturity}
               </div>
 
-              <div class="space-y-2 text-sm leading-relaxed mb-4">
-                <p class="text-text-secondary"><strong class="text-text-primary">Use when:</strong> {tool.whenToUse}</p>
-                <p class="text-text-secondary"><strong class="text-text-primary">Skip when:</strong> {tool.whenToSkip}</p>
+              <div class="tm-notes">
+                <p><strong>Use when:</strong> {tool.whenToUse}</p>
+                <p><strong>Skip when:</strong> {tool.whenToSkip}</p>
               </div>
 
-              <div class="bg-bg border border-border rounded p-3 mb-4 space-y-1.5 font-mono text-[11px] overflow-x-auto">
-                <div><span class="text-text-muted">install:</span> <span class="text-text-primary">{tool.installCmd}</span></div>
-                <div><span class="text-text-muted">verify: </span> <span class="text-accent-dim font-medium">{tool.verifyCmd}</span></div>
+              <div class="tm-cmds">
+                <div><span class="tm-cmd-k">install:</span> <span class="tm-cmd-i">{tool.installCmd}</span></div>
+                <div><span class="tm-cmd-k">verify: </span> <span class="tm-cmd-v">{tool.verifyCmd}</span></div>
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-3 border-t border-border text-xs font-mono">
-              <a href={tool.url} target="_blank" rel="noopener" class="text-text-secondary hover:text-accent transition-colors">
-                Docs ↗
-              </a>
+            <div class="tm-foot">
+              <a href={tool.url} target="_blank" rel="noopener" class="tm-doc-link">Docs ↗</a>
               {tool.recipeSlug ? (
-                <a href={`/recipes/${tool.recipeSlug}/`} class="text-accent font-medium hover:text-accent-dim transition-colors">
-                  Recipe &rarr;
-                </a>
+                <a href={`/recipes/${tool.recipeSlug}/`} class="tm-recipe-link">Recipe &rarr;</a>
               ) : (
-                <span class="text-text-muted">{tool.mcpOrCli}</span>
+                <span class="tm-cmd-k">{tool.mcpOrCli}</span>
               )}
             </div>
           </article>
@@ -147,6 +149,135 @@ const jsonLd = {
       </div>
     </div>
   </section>
+
+  <style>
+    .tm-inline-code {
+      font-family: var(--font-mono);
+      color: var(--color-accent-dim);
+      background: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      padding: 0.125rem 0.375rem;
+      border-radius: 0.25rem;
+      font-size: 0.875rem;
+    }
+    .tm-filters {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 0.375rem;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+    .tm-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+    .tm-filter-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      margin-right: 0.5rem;
+    }
+    .tm-btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.25rem;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .tm-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .tm-btn.is-active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    .tm-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .tm-grid { display: grid; gap: 1rem; }
+    @media (min-width: 768px) { .tm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tm-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 0.375rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .tm-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .tm-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tm-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      line-height: 2rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-top: 0.125rem;
+    }
+    .tm-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+    .tm-fit-high { background: var(--color-pass-bg); color: var(--color-pass); border-color: color-mix(in srgb, var(--color-pass) 30%, transparent); }
+    .tm-fit-med { background: var(--color-accent-soft); color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent) 25%, transparent); }
+    .tm-fit-low { background: var(--color-warn-bg); color: var(--color-warn); border-color: color-mix(in srgb, var(--color-warn) 30%, transparent); }
+    .tm-meta { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-muted); margin-bottom: 0.875rem; }
+    .tm-notes { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; line-height: 1.625; margin-bottom: 1rem; color: var(--color-text-secondary); }
+    .tm-notes strong { color: var(--color-text-primary); }
+    .tm-cmds {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 0.25rem;
+      padding: 0.75rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+    }
+    .tm-cmd-k { color: var(--color-text-muted); }
+    .tm-cmd-i { color: var(--color-text-primary); }
+    .tm-cmd-v { color: var(--color-accent-dim); font-weight: 500; }
+    .tm-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+    .tm-doc-link { color: var(--color-text-secondary); transition: color 0.15s; }
+    .tm-doc-link:hover { color: var(--color-accent); }
+    .tm-recipe-link { color: var(--color-accent); font-weight: 500; transition: color 0.15s; }
+    .tm-recipe-link:hover { color: var(--color-accent-dim); }
+  </style>
 
   <script>
     let activeRung = 0;
@@ -163,17 +294,12 @@ const jsonLd = {
       return cardLangs.toLowerCase().includes(lang.toLowerCase());
     }
 
-    const activeBtn =
-      'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer bg-accent text-white border-accent font-medium';
-    const inactiveBtn =
-      'font-mono text-xs px-2.5 py-1 rounded border transition-colors cursor-pointer bg-bg text-text-secondary border-border hover:border-accent hover:text-accent';
-
     function updateButtons() {
       rungButtons.forEach((btn) => {
-        btn.className = Number(btn.dataset.filterRung) === activeRung ? activeBtn : inactiveBtn;
+        btn.classList.toggle('is-active', Number(btn.dataset.filterRung) === activeRung);
       });
       langButtons.forEach((btn) => {
-        btn.className = btn.dataset.filterLang === activeLang ? activeBtn : inactiveBtn;
+        btn.classList.toggle('is-active', btn.dataset.filterLang === activeLang);
       });
     }
 

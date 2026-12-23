@@ -1,6 +1,6 @@
 # AI Content Signals & Crawler Policy
 # Open to search engines, AI assistants, coding agents, and training crawlers.
-# Entrypoints: /llms.txt, /llms-full.txt, /*.md, /site.json, /tools.json, /recipes.json, /.well-known/agent-card.json
+# Entrypoints: /llms.txt, /.well-known/llms.txt, /llms-full.txt, /AGENTS.md, /CLAUDE.md, /skills/verify/SKILL.md, /*.md, /site.json, /tools.json, /recipes.json, /.well-known/agent-card.json
 
 User-agent: GPTBot
 Allow: /
@@ -29,13 +29,43 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+User-agent: GoogleOther
+Allow: /
+
 User-agent: Applebot-Extended
 Allow: /
 
 User-agent: Meta-ExternalAgent
 Allow: /
 
+User-agent: Meta-ExternalFetcher
+Allow: /
+
 User-agent: Amazonbot
+Allow: /
+
+User-agent: DeepSeekBot
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: FirecrawlAgent
+Allow: /
+
+User-agent: xAI-Bot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: Bytespider
 Allow: /
 
 User-agent: CCBot

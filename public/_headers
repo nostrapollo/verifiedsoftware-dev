@@ -26,11 +26,6 @@
   Access-Control-Allow-Origin: *
   X-Content-Signal: ai-train=yes, ai-input=yes, search=yes
 
-/.well-known/agent-card.json
-  Content-Type: application/json; charset=utf-8
-  Access-Control-Allow-Origin: *
-  X-Content-Signal: ai-train=yes, ai-input=yes, search=yes
-
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
   Access-Control-Allow-Origin: *

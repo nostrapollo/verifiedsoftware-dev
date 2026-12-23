@@ -2,19 +2,37 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FormatBar from '../components/FormatBar.astro';
 import { CASE_STUDIES } from '../data/caseStudies';
+import { SITE_PUBLISHED, SITE_MODIFIED } from '../data/pages-md';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  name: 'Production Software Verification Case Studies',
-  itemListElement: CASE_STUDIES.map((s, idx) => ({
-    '@type': 'ListItem',
-    position: idx + 1,
-    name: s.name,
-    url: s.link,
-    description: s.lesson,
-  })),
-};
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Production Software Verification Case Studies',
+    datePublished: SITE_PUBLISHED,
+    dateModified: SITE_MODIFIED,
+    author: {
+      '@type': 'Organization',
+      name: 'Verified Software',
+      url: 'https://verifiedsoftware.dev/',
+    },
+    itemListElement: CASE_STUDIES.map((s, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: s.name,
+      url: s.link,
+      description: s.lesson,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://verifiedsoftware.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'Case Studies', item: 'https://verifiedsoftware.dev/case-studies/' },
+    ],
+  },
+];
 ---
 
 <BaseLayout

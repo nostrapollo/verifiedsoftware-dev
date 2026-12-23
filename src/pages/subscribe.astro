@@ -9,8 +9,10 @@ import NewsletterSignup from '../components/NewsletterSignup.astro';
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-xl mx-auto">
+      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">Subscribe</span>
+      <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-8">Subscribe to Verified Software</h1>
       <div class="bg-surface border border-border rounded-md p-8 mb-10">
-        <NewsletterSignup />
+        <NewsletterSignup compact={true} />
       </div>
 
       <div class="border-t border-border pt-10">

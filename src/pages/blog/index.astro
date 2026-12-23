@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormatBar from '../../components/FormatBar.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('blog', ({ data }) => {
@@ -10,10 +11,11 @@ const posts = (await getCollection('blog', ({ data }) => {
 <BaseLayout
   title="Blog — Verified Software"
   description="Essays on practical software verification, AI-driven theorem proving, and the emerging verified software stack."
+  markdownUrl="/blog.md"
 >
   <section class="pt-28 pb-24 px-6">
     <div class="max-w-[740px] mx-auto">
-      <span class="font-mono text-xs uppercase tracking-widest text-accent mb-3 block">Blog · Essays</span>
+      <FormatBar docId="BLOG · ESSAYS" markdownUrl="/blog.md" />
       <h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-10">Latest writing</h1>
 
       {posts.length === 0 && (

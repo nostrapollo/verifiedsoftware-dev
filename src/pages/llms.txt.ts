@@ -40,15 +40,21 @@ export const GET: APIRoute = async () => {
 - Crashes or hangs on untrusted input bytes -> Rung 3: ${SITE_ORIGIN}/recipes/fuzzing-parsers-and-apis.md
 - Multi-service race conditions or sparse math boundaries -> Rung 4/5: ${SITE_ORIGIN}/learn/verification-ladder.md
 
+## Drop-In Agent Configs
+- [AGENTS.md (Codex / OpenCode / Cursor / Copilot)](${SITE_ORIGIN}/AGENTS.md)
+- [CLAUDE.md snippet (Claude Code)](${SITE_ORIGIN}/CLAUDE.md)
+- [verify SKILL.md (installable Agent Skill)](${SITE_ORIGIN}/skills/verify/SKILL.md)
+
 ## Core Guides & Structured JSON
 - [Agent Workflows & Anti-Cheat Checks](${SITE_ORIGIN}/workflows.md)
 - [Verification Ladder (Rungs 1-6)](${SITE_ORIGIN}/learn/verification-ladder.md)
 - [What is Software Verification?](${SITE_ORIGIN}/learn/what-is-verified-software.md)
 - [Case Studies](${SITE_ORIGIN}/case-studies.md)
+- [Blog Index](${SITE_ORIGIN}/blog.md)
 - [Tool Catalog JSON](${SITE_ORIGIN}/tools.json)
 - [Full Recipes JSON (includes codeExamples & per-language verifyCommands)](${SITE_ORIGIN}/recipes.json)
 - [Site Manifest JSON](${SITE_ORIGIN}/site.json)
-- [Full Corpus (large, ~60KB)](${SITE_ORIGIN}/llms-full.txt)
+- [Full Corpus (large, ~70KB)](${SITE_ORIGIN}/llms-full.txt)
 `;
 
   return new Response(text, {

@@ -19,3 +19,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=verifiedsoftware-dev
+
+      - name: Ping IndexNow for instant crawl discovery
+        run: node scripts/ping-indexnow.mjs

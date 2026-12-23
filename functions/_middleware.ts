@@ -49,6 +49,8 @@ const AI_BOT_RULES: Array<[RegExp, string]> = [
   [/Diffbot/i, 'Diffbot'],
   [/FirecrawlAgent/i, 'Firecrawl'],
   [/xAI-Bot|Grok/i, 'Grok'],
+  [/Cursor/i, 'Cursor'],
+  [/Codex/i, 'Codex'],
   [/Antigravity|OpenCode|ClaudeCode/i, 'Coding-Agent'],
 ];
 
@@ -89,6 +91,8 @@ const CORE_MD_ROUTES: Record<string, string> = {
   '/case-studies/': '/case-studies.md',
   '/resources': '/resources.md',
   '/resources/': '/resources.md',
+  '/blog': '/blog.md',
+  '/blog/': '/blog.md',
   '/about': '/about.md',
   '/about/': '/about.md',
 };
@@ -137,6 +141,22 @@ function buildLinkHeader(mdPath: string | null): string {
   return links.join(', ');
 }
 
+function setMarkdownTokenHeader(headers: Headers): void {
+  const len = Number(headers.get('content-length'));
+  if (Number.isFinite(len) && len > 0) {
+    headers.set('X-Markdown-Tokens', String(Math.ceil(len / 4)));
+  }
+}
+
+function appendVaryAccept(headers: Headers): void {
+  const vary = headers.get('Vary');
+  if (!vary) {
+    headers.set('Vary', 'Accept');
+  } else if (!/\baccept\b/i.test(vary)) {
+    headers.set('Vary', `${vary}, Accept`);
+  }
+}
+
 function recordPageview(context: EventContext, path: string, format: HitFormat): void {
   // Strictly optional: preview environments have no DB binding and migrations fail open.
   if (!context.env.DB) return;
@@ -174,8 +194,41 @@ export async function onRequest(context: EventContext): Promise<Response> {
     return Response.redirect(url.toString(), 301);
   }
 
+  if (context.request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Accept, Content-Type',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
   const accept = context.request.headers.get('accept') || '';
   const isGetOrHead = context.request.method === 'GET' || context.request.method === 'HEAD';
+
+  if (isGetOrHead && url.pathname === '/.well-known/llms.txt' && context.env.ASSETS) {
+    const llmsUrl = new URL('/llms.txt', url.origin);
+    const llmsRes = await context.env.ASSETS.fetch(new Request(llmsUrl.toString()));
+    if (llmsRes.ok) {
+      const headers = new Headers(llmsRes.headers);
+      headers.set('Content-Type', 'text/plain; charset=utf-8');
+      headers.set('Access-Control-Allow-Origin', '*');
+      headers.set('Server-Timing', 'edge;desc="Cloudflare"');
+      headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
+      setMarkdownTokenHeader(headers);
+      if (context.request.method === 'GET') {
+        recordPageview(context, url.pathname, 'markdown');
+      }
+      return new Response(context.request.method === 'HEAD' ? null : llmsRes.body, {
+        status: 200,
+        headers,
+      });
+    }
+  }
+
   const mdAssetPath = resolveMarkdownAssetPath(url.pathname);
 
   if (isGetOrHead && accept.includes('text/markdown') && mdAssetPath && context.env.ASSETS) {
@@ -189,6 +242,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
       headers.set('Server-Timing', 'edge;desc="Cloudflare"');
       headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
       headers.set('Link', buildLinkHeader(mdAssetPath));
+      setMarkdownTokenHeader(headers);
       if (context.request.method === 'GET') {
         recordPageview(context, url.pathname, 'markdown');
       }
@@ -205,8 +259,19 @@ export async function onRequest(context: EventContext): Promise<Response> {
   res.headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
 
   const ct = res.headers.get('content-type') || '';
-  if (ct.includes('text/html') && !res.headers.has('Link')) {
-    res.headers.set('Link', buildLinkHeader(mdAssetPath));
+  if (ct.includes('text/html')) {
+    if (!res.headers.has('Link')) {
+      res.headers.set('Link', buildLinkHeader(mdAssetPath));
+    }
+    if (mdAssetPath) {
+      appendVaryAccept(res.headers);
+    }
+  } else if (
+    url.pathname.endsWith('.md') ||
+    url.pathname === '/llms.txt' ||
+    url.pathname === '/llms-full.txt'
+  ) {
+    setMarkdownTokenHeader(res.headers);
   }
 
   if (

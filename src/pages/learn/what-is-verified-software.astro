@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormatBar from '../../components/FormatBar.astro';
 import { VERIFICATION_GLOSSARY, VERIFICATION_FAQS } from '../../data/glossary';
+import { SITE_PUBLISHED, SITE_MODIFIED } from '../../data/pages-md';
 
 const jsonLd = [
   {
@@ -10,6 +11,13 @@ const jsonLd = [
     headline: 'What is software verification?',
     description: 'Plain-English explanation of software verification, why unit tests fall short for AI-generated code, and when formal verification is worth the cost.',
     url: 'https://verifiedsoftware.dev/learn/what-is-verified-software/',
+    datePublished: SITE_PUBLISHED,
+    dateModified: SITE_MODIFIED,
+    author: {
+      '@type': 'Organization',
+      name: 'Verified Software',
+      url: 'https://verifiedsoftware.dev/',
+    },
     publisher: {
       '@type': 'Organization',
       name: 'Verified Software',
