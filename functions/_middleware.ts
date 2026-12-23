@@ -141,11 +141,25 @@ function buildLinkHeader(mdPath: string | null): string {
   return links.join(', ');
 }
 
-function setMarkdownTokenHeader(headers: Headers): void {
-  const len = Number(headers.get('content-length'));
+function setMarkdownTokenHeader(headers: Headers, byteLength?: number): void {
+  const len = byteLength ?? Number(headers.get('content-length'));
   if (Number.isFinite(len) && len > 0) {
     headers.set('X-Markdown-Tokens', String(Math.ceil(len / 4)));
   }
+}
+
+async function withMarkdownBody(
+  assetRes: Response,
+  headers: Headers,
+  isHead: boolean
+): Promise<Response> {
+  const bytes = new Uint8Array(await assetRes.arrayBuffer());
+  headers.set('Content-Length', String(bytes.byteLength));
+  setMarkdownTokenHeader(headers, bytes.byteLength);
+  return new Response(isHead ? null : bytes, {
+    status: 200,
+    headers,
+  });
 }
 
 function appendVaryAccept(headers: Headers): void {
@@ -218,14 +232,10 @@ export async function onRequest(context: EventContext): Promise<Response> {
       headers.set('Access-Control-Allow-Origin', '*');
       headers.set('Server-Timing', 'edge;desc="Cloudflare"');
       headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
-      setMarkdownTokenHeader(headers);
       if (context.request.method === 'GET') {
         recordPageview(context, url.pathname, 'markdown');
       }
-      return new Response(context.request.method === 'HEAD' ? null : llmsRes.body, {
-        status: 200,
-        headers,
-      });
+      return withMarkdownBody(llmsRes, headers, context.request.method === 'HEAD');
     }
   }
 
@@ -242,18 +252,30 @@ export async function onRequest(context: EventContext): Promise<Response> {
       headers.set('Server-Timing', 'edge;desc="Cloudflare"');
       headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
       headers.set('Link', buildLinkHeader(mdAssetPath));
-      setMarkdownTokenHeader(headers);
       if (context.request.method === 'GET') {
         recordPageview(context, url.pathname, 'markdown');
       }
-      return new Response(context.request.method === 'HEAD' ? null : mdRes.body, {
-        status: 200,
-        headers,
-      });
+      return withMarkdownBody(mdRes, headers, context.request.method === 'HEAD');
     }
   }
 
   const response = await context.next();
+  const isMarkdownDoc =
+    url.pathname.endsWith('.md') ||
+    url.pathname === '/llms.txt' ||
+    url.pathname === '/llms-full.txt';
+
+  if (isMarkdownDoc && response.status === 200) {
+    const headers = new Headers(response.headers);
+    headers.set('Server-Timing', 'edge;desc="Cloudflare"');
+    headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
+    const out = await withMarkdownBody(response, headers, context.request.method === 'HEAD');
+    if (context.env.DB && context.request.method === 'GET') {
+      recordPageview(context, url.pathname, detectFormat(url.pathname));
+    }
+    return out;
+  }
+
   const res = new Response(response.body, response);
   res.headers.set('Server-Timing', 'edge;desc="Cloudflare"');
   res.headers.set('X-Content-Signal', CONTENT_SIGNAL_HEADER);
@@ -266,12 +288,6 @@ export async function onRequest(context: EventContext): Promise<Response> {
     if (mdAssetPath) {
       appendVaryAccept(res.headers);
     }
-  } else if (
-    url.pathname.endsWith('.md') ||
-    url.pathname === '/llms.txt' ||
-    url.pathname === '/llms-full.txt'
-  ) {
-    setMarkdownTokenHeader(res.headers);
   }
 
   if (
